@@ -2,8 +2,8 @@ import { useId, type InputHTMLAttributes, type TextareaHTMLAttributes } from "re
 
 type Base = {
   rotulo: string;
-  ajuda?: string;
-  erro?: string;
+  ajuda?: string | undefined;
+  erro?: string | undefined;
   id?: string;
 };
 

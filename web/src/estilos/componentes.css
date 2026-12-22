@@ -104,8 +104,10 @@ textarea.campo__caixa { padding: var(--space-4); field-sizing: content; resize: 
   align-items: center;
   justify-content: center;
   font-weight: 700;
+  color: transparent; /* o ✓ só aparece marcado, como no desenho */
   transition: background 120ms ease;
 }
+.checkbox__input:checked + .checkbox__marca { color: var(--color-navy); }
 .checkbox__input:checked + .checkbox__marca { background: var(--action-primary-bg); border-color: var(--action-primary-bg); color: var(--color-navy); }
 .checkbox__input:focus-visible + .checkbox__marca { outline: 2px solid var(--color-navy); outline-offset: 2px; }
 .checkbox__input:disabled + .checkbox__marca { opacity: 0.4; }
