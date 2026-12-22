@@ -71,3 +71,26 @@ jobs:
         run: npx prisma migrate deploy
       - name: Verificar drift entre migrations e schema
         run: npx prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --exit-code --script
+
+  web-lint-unit-build:
+    name: WEB · lint, testes unitários e build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tipos
+        run: npm run typecheck
+      - name: Testes (inclui teste de cor literal fora de tokens)
+        run: npm test
+      - name: Build
+        run: npm run build
