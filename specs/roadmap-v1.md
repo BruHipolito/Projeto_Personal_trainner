@@ -10,8 +10,8 @@ Atualizado em 2026-12-22. "Pronto" só vale quando o critério da fase (§3) é 
 
 | Fase | Situação | Feito | Falta para "pronto" |
 |---|---|---|---|
-| 0 · Fundação | Implementada, não fechada | API e web base (`7672eb7`…`492d075`); marco em `6034ce1` | CI verde no GitHub (nunca executado); aprovação visual do catálogo contra o Figma |
-| 1 · Identidade e entrada | Parcial | Back-end completo: cadastro, confirmação, login, refresh, logout, troca e recuperação de senha, limites, Google, tabelas e testes de segurança. Web: telas 01 e 02, login, cadastro do personal, confirmações, recuperação, painel do personal e "Meu perfil" (commits `f8d5371`, `68bc946`, `6a653bc`) | Fluxo de ponta a ponta nos dois perfis não verificado (sem MySQL local; CI não executado); matriz de permissões da fase não existe; seis telas sem desenho no Figma (provisórias); testes de web das telas novas; campo de confirmação de senha (decisão pendente) |
+| 0 · Fundação | Implementada, não fechada | API e web base (`7672eb7`…`492d075`); marco em `6034ce1`. Depois: pasta e passo de testes de permissão (`c0a9b9e`); estados de §1.4 testados, hook `useSaudeApi` (TanStack Query), ícones e logo usados (`293813e`). Comparação visual movida para a Fase 1 | CI verde no GitHub (ainda não passou: migração em revisão, passo de drift não rodou); aprovação visual do catálogo contra o Figma |
+| 1 · Identidade e entrada | Parcial | Back-end completo: cadastro, confirmação, login, refresh, logout, troca e recuperação de senha, limites, Google, tabelas e testes de segurança. Web: telas 01 e 02, login, cadastro do personal, confirmações, recuperação, painel do personal e "Meu perfil" (commits `f8d5371`, `68bc946`, `6a653bc`) | Fluxo de ponta a ponta nos dois perfis não verificado (sem MySQL local; CI não executado); matriz de permissões da fase não existe; seis telas sem desenho no Figma (provisórias); testes de web das telas novas; campo de confirmação de senha (decisão pendente); comparação visual das telas no CI (movida da Fase 0) |
 | 2 a 10 | Não iniciadas | — | — |
 
 ---
