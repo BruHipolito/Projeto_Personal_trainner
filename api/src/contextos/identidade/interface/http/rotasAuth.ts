@@ -6,6 +6,8 @@ import { ErroAcesso, ErroDominio } from "../../../../compartilhado/dominio/erros
 import type { DependenciasIdentidade } from "../../aplicacao/portas/servicos.js";
 import * as cadastro from "../../aplicacao/casos-de-uso/cadastro.js";
 import * as senha from "../../aplicacao/casos-de-uso/senha.js";
+import * as google from "../../aplicacao/casos-de-uso/google.js";
+import * as conta from "../../aplicacao/casos-de-uso/conta.js";
 import * as sessao from "../../aplicacao/casos-de-uso/sessao.js";
 import type { Papel } from "../../dominio/Usuario.js";
 import { exigirAutenticacao } from "./autenticacao.js";
@@ -24,6 +26,9 @@ const SchemaEmail = z.object({ email: z.string() }).strict();
 const SchemaToken = z.object({ token: z.string().min(1).max(200) }).strict();
 const SchemaLogin = z.object({ email: z.string(), senha: z.string().min(1).max(72) }).strict();
 const SchemaTrocaSenha = z.object({ senhaAtual: z.string().min(1).max(72), novaSenha: z.string().max(72) }).strict();
+const SchemaGoogle = z.object({ idToken: z.string().min(1).max(4096) }).strict();
+const SchemaGoogleCadastro = z.object({ idToken: z.string().min(1).max(4096), aceitouTermos: z.boolean() }).strict();
+const SchemaTrocaEmail = z.object({ senhaAtual: z.string().min(1).max(72), novoEmail: z.string().max(254) }).strict();
 const SchemaRedefinir = z.object({ token: z.string().min(1).max(200), novaSenha: z.string().max(72) }).strict();
 
 export type LimitesAuth = {
@@ -130,6 +135,25 @@ export function criarRotasAuth(d: DependenciasIdentidade, limites: LimitesAuth =
   rotas.post("/auth/redefinir-senha", limiteCadastro, validar({ body: SchemaRedefinir }), async (req, res) => {
     await senha.redefinirSenha(d, { token: req.body.token, novaSenha: req.body.novaSenha });
     res.status(204).end();
+  });
+
+  rotas.post("/auth/google/entrar", limiteLogin, validar({ body: SchemaGoogle }), async (req, res) => {
+    const resultado = await google.entrarComGoogle(d, req.body.idToken, contextoRequisicao(req));
+    definirCookieRefresh(res, resultado.refreshToken);
+    res.status(200).json({ accessToken: resultado.accessToken, accessExpiraEm: resultado.accessExpiraEm, papel: resultado.papel });
+  });
+
+  for (const [perfil, papelPerfil] of [["personal", "PERSONAL"], ["aluno", "ALUNO"]] as const) {
+    rotas.post(`/auth/google/cadastro/${perfil}`, limiteCadastro, validar({ body: SchemaGoogleCadastro }), async (req, res) => {
+      const resultado = await google.cadastrarComGoogle(d, { idToken: req.body.idToken, papel: papelPerfil, aceitouTermos: req.body.aceitouTermos }, contextoRequisicao(req));
+      definirCookieRefresh(res, resultado.refreshToken);
+      res.status(201).json({ accessToken: resultado.accessToken, accessExpiraEm: resultado.accessExpiraEm, papel: resultado.papel });
+    });
+  }
+
+  rotas.post("/auth/trocar-email", guardAutenticado, validar({ body: SchemaTrocaEmail }), async (req, res) => {
+    await conta.solicitarTrocaEmail(d, { usuarioUuid: req.autenticacao!.usuarioUuid, senhaAtual: req.body.senhaAtual, novoEmail: req.body.novoEmail });
+    res.status(202).end();
   });
 
   return rotas;

@@ -202,7 +202,7 @@ describe("Sessão, refresh e reuso (architecture §5.3)", () => {
     const login = await request(t.app).post("/api/v1/auth/login").send({ email: EMAIL, senha: SENHA });
     const eu = await request(t.app).get("/api/v1/auth/eu").set("Authorization", `Bearer ${login.body.accessToken}`);
     expect(eu.status).toBe(200);
-    expect(eu.body).toEqual({ uuid: expect.any(String), papel: "PERSONAL", nome: "Ana Souza", email: EMAIL, emailConfirmado: true });
+    expect(eu.body).toEqual({ uuid: expect.any(String), papel: "PERSONAL", nome: "Ana Souza", email: EMAIL, emailConfirmado: true, temSenha: true, vinculadaAoGoogle: false });
   });
 
   it("logout encerra a sessão: o access token deixa de valer na hora (architecture §5.4)", async () => {

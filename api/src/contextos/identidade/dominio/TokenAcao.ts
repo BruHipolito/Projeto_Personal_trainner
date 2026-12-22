@@ -1,4 +1,4 @@
-export type TipoTokenAcao = "CONFIRMAR_EMAIL" | "REDEFINIR_SENHA";
+export type TipoTokenAcao = "CONFIRMAR_EMAIL" | "REDEFINIR_SENHA" | "CONFIRMAR_NOVO_EMAIL";
 
 export type DadosTokenAcao = {
   usuarioUuid: string;
@@ -7,13 +7,15 @@ export type DadosTokenAcao = {
   expiraEm: Date;
   usadoEm: Date | null;
   criadoEm: Date;
+  /** Só para CONFIRMAR_NOVO_EMAIL (RN-17.3): o e-mail troca apenas quando o token é usado. */
+  emailNovo: string | null;
 };
 
 /** Token de uso único (RN-02A.2, RN-14.1). Guarda somente o hash SHA-256. */
 export class TokenAcao {
   private constructor(private dados: DadosTokenAcao) {}
 
-  static novo(params: { usuarioUuid: string; tipo: TipoTokenAcao; tokenHash: string; validadeMs: number; agora: Date }): TokenAcao {
+  static novo(params: { usuarioUuid: string; tipo: TipoTokenAcao; tokenHash: string; validadeMs: number; agora: Date; emailNovo?: string | null }): TokenAcao {
     return new TokenAcao({
       usuarioUuid: params.usuarioUuid,
       tipo: params.tipo,
@@ -21,6 +23,7 @@ export class TokenAcao {
       expiraEm: new Date(params.agora.getTime() + params.validadeMs),
       usadoEm: null,
       criadoEm: params.agora,
+      emailNovo: params.emailNovo ?? null,
     });
   }
 
@@ -31,6 +34,7 @@ export class TokenAcao {
   get usuarioUuid(): string { return this.dados.usuarioUuid; }
   get tipo(): TipoTokenAcao { return this.dados.tipo; }
   get tokenHash(): string { return this.dados.tokenHash; }
+  get emailNovo(): string | null { return this.dados.emailNovo; }
 
   /** Válido se não foi usado e ainda não expirou. */
   valido(agora: Date): boolean {

@@ -1,4 +1,5 @@
 import { Email } from "../../dominio/Email.js";
+import type { Usuario } from "../../dominio/Usuario.js";
 import { Sessao } from "../../dominio/Sessao.js";
 import { CredenciaisInvalidas, ContaBloqueada, EmailNaoConfirmado, SessaoInvalida } from "../../dominio/erros.js";
 import type { DependenciasIdentidade, ClaimsAcesso } from "../portas/servicos.js";
@@ -68,16 +69,19 @@ export async function entrar(
 
   usuario.registrarSucessoLogin();
   await d.usuarios.salvar(usuario);
+  return abrirSessao(d, usuario, entrada);
+}
 
+/** Abre uma sessão nova para o usuário já autenticado (senha ou Google). */
+export async function abrirSessao(d: DependenciasIdentidade, usuario: Usuario, contexto: ContextoRequisicao): Promise<ResultadoSessao & { papel: "PERSONAL" | "ALUNO" }> {
   const sessao = Sessao.nova({
     uuid: d.ids.uuid(),
     usuarioUuid: usuario.uuid,
-    userAgentResumo: entrada.userAgentResumo,
-    ipHash: entrada.ipHash,
-    agora,
+    userAgentResumo: contexto.userAgentResumo,
+    ipHash: contexto.ipHash,
+    agora: d.relogio.agora(),
   });
   await d.sessoes.salvar(sessao);
-
   return { ...(await emitirPar(d, sessao, usuario.papel)), papel: usuario.papel };
 }
 
@@ -153,5 +157,7 @@ export async function obterUsuario(d: DependenciasIdentidade, usuarioUuid: strin
     nome: usuario.nome,
     email: usuario.email,
     emailConfirmado: usuario.emailConfirmado,
+    temSenha: usuario.senhaHash !== null,
+    vinculadaAoGoogle: usuario.googleSub !== null,
   };
 }

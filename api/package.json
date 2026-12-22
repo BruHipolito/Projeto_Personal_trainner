@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test:watch": "vitest",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "test:integracao": "vitest run --config vitest.integracao.config.ts"
   },
   "keywords": [],
   "author": "",

@@ -16,6 +16,7 @@ export function criarPrismaTokenAcaoRepositorio(banco: PrismaClient): TokenAcaoR
           expiraEm: d.expiraEm,
           usadoEm: d.usadoEm,
           criadoEm: d.criadoEm,
+          emailNovo: d.emailNovo,
         },
         update: { usadoEm: d.usadoEm },
       });
@@ -34,6 +35,7 @@ export function criarPrismaTokenAcaoRepositorio(banco: PrismaClient): TokenAcaoR
         expiraEm: linha.expiraEm,
         usadoEm: linha.usadoEm,
         criadoEm: linha.criadoEm,
+        emailNovo: linha.emailNovo,
       });
     },
 

@@ -10,6 +10,7 @@ type LinhaUsuario = {
   nome: string;
   email: string;
   senhaHash: string | null;
+  googleSub: string | null;
   emailConfirmadoEm: Date | null;
   tentativasFalhas: number;
   bloqueadoAte: Date | null;
@@ -24,6 +25,7 @@ function paraDominio(linha: LinhaUsuario): Usuario {
     nome: linha.nome,
     email: linha.email,
     senhaHash: linha.senhaHash,
+    googleSub: linha.googleSub,
     emailConfirmadoEm: linha.emailConfirmadoEm,
     tentativasFalhas: linha.tentativasFalhas,
     bloqueadoAte: linha.bloqueadoAte,
@@ -33,7 +35,7 @@ function paraDominio(linha: LinhaUsuario): Usuario {
 }
 
 const CAMPOS = {
-  papel: true, nome: true, email: true, senhaHash: true, emailConfirmadoEm: true,
+  papel: true, nome: true, email: true, senhaHash: true, googleSub: true, emailConfirmadoEm: true,
   tentativasFalhas: true, bloqueadoAte: true, senhaAlteradaEm: true, criadoEm: true,
 } as const;
 
@@ -41,6 +43,11 @@ export function criarPrismaUsuarioRepositorio(banco: PrismaClient): UsuarioRepos
   return {
     async buscarPorEmail(email) {
       const linha = await banco.usuario.findUnique({ where: { email }, select: { uuid: true, ...CAMPOS } });
+      return linha ? paraDominio(linha) : null;
+    },
+
+    async buscarPorGoogleSub(googleSub) {
+      const linha = await banco.usuario.findUnique({ where: { googleSub }, select: { uuid: true, ...CAMPOS } });
       return linha ? paraDominio(linha) : null;
     },
 
@@ -57,6 +64,7 @@ export function criarPrismaUsuarioRepositorio(banco: PrismaClient): UsuarioRepos
         nome: d.nome,
         email: d.email,
         senhaHash: d.senhaHash,
+        googleSub: d.googleSub,
         emailConfirmadoEm: d.emailConfirmadoEm,
         tentativasFalhas: d.tentativasFalhas,
         bloqueadoAte: d.bloqueadoAte,

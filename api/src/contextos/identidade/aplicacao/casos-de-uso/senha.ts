@@ -19,17 +19,19 @@ export async function trocarSenha(
 ): Promise<void> {
   const agora = d.relogio.agora();
   const usuario = await d.usuarios.buscarPorUuid(entrada.usuarioUuid);
-  if (!usuario || !usuario.senhaHash) throw new CredenciaisInvalidas();
+  if (!usuario) throw new CredenciaisInvalidas();
   if (usuario.bloqueadoEm(agora)) throw new ContaBloqueada(usuario.minutosDeBloqueioRestantes(agora));
 
-  if (!(await d.hasher.comparar(entrada.senhaAtual, usuario.senhaHash))) {
-    usuario.registrarFalhaLogin(agora);
-    await d.usuarios.salvar(usuario);
-    throw new SenhaAtualIncorreta();
-  }
-
   const nova = SenhaPlana.criar(entrada.novaSenha);
-  if (await d.hasher.comparar(nova.valor, usuario.senhaHash)) throw new SenhaIgualAnterior();
+  if (usuario.senhaHash) {
+    if (!(await d.hasher.comparar(entrada.senhaAtual, usuario.senhaHash))) {
+      usuario.registrarFalhaLogin(agora);
+      await d.usuarios.salvar(usuario);
+      throw new SenhaAtualIncorreta();
+    }
+    if (await d.hasher.comparar(nova.valor, usuario.senhaHash)) throw new SenhaIgualAnterior();
+  }
+  // Conta só Google não tem senha atual: define a senha sem pedi-la (RN-17.1).
 
   usuario.definirSenha(await d.hasher.gerar(nova.valor), agora);
   await d.usuarios.salvar(usuario);

@@ -10,6 +10,8 @@ export type DadosUsuario = {
   nome: string;
   email: string;
   senhaHash: string | null;
+  /** Identificador estável da conta Google (RN-02.6). Nulo em contas só com senha. */
+  googleSub: string | null;
   emailConfirmadoEm: Date | null;
   tentativasFalhas: number;
   bloqueadoAte: Date | null;
@@ -26,13 +28,14 @@ const MS_POR_MINUTO = 60_000;
 export class Usuario {
   private constructor(private dados: DadosUsuario) {}
 
-  static novo(params: { uuid: string; papel: Papel; nome: Nome; email: Email; senhaHash: string; criadoEm: Date }): Usuario {
+  static novo(params: { uuid: string; papel: Papel; nome: Nome; email: Email; senhaHash: string | null; googleSub?: string | null; criadoEm: Date }): Usuario {
     return new Usuario({
       uuid: params.uuid,
       papel: params.papel,
       nome: params.nome.valor,
       email: params.email.valor,
       senhaHash: params.senhaHash,
+      googleSub: params.googleSub ?? null,
       emailConfirmadoEm: null,
       tentativasFalhas: 0,
       bloqueadoAte: null,
@@ -50,6 +53,7 @@ export class Usuario {
   get nome(): string { return this.dados.nome; }
   get email(): string { return this.dados.email; }
   get senhaHash(): string | null { return this.dados.senhaHash; }
+  get googleSub(): string | null { return this.dados.googleSub; }
   get emailConfirmado(): boolean { return this.dados.emailConfirmadoEm !== null; }
   get bloqueadoAte(): Date | null { return this.dados.bloqueadoAte; }
 
@@ -81,6 +85,11 @@ export class Usuario {
   registrarSucessoLogin(): void {
     this.dados.tentativasFalhas = 0;
     this.dados.bloqueadoAte = null;
+  }
+
+  /** Troca o e-mail depois de confirmado (RN-17.3). */
+  alterarEmail(email: Email): void {
+    this.dados.email = email.valor;
   }
 
   confirmarEmail(agora: Date): void {

@@ -73,6 +73,8 @@ jobs:
         run: mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS elofit_sombra"
       - name: Verificar drift entre migrations e schema
         run: npx prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url mysql://root:root@127.0.0.1:3306/elofit_sombra --exit-code --script
+      - name: Testes de integração (repositórios contra MySQL)
+        run: npm run test:integracao
 
   web-lint-unit-build:
     name: WEB · lint, testes unitários e build

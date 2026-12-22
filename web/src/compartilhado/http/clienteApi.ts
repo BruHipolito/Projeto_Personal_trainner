@@ -8,12 +8,23 @@ export function definirToken(token: string | null): void {
   tokenEmMemoria = token;
 }
 
+/** Renova o access token pelo cookie httpOnly. Sem cookie válido, a sessão acabou. */
+async function renovarPeloCookie(): Promise<string | null> {
+  try {
+    const resposta = await clienteApi.post<{ accessToken: string }>("/auth/refresh", undefined, { semAutenticacao: true });
+    definirToken(resposta.accessToken);
+    return resposta.accessToken;
+  } catch {
+    definirToken(null);
+    return null;
+  }
+}
+
 export const clienteApi = criarClienteHttp({
   baseUrl: URL_API,
   obterToken: () => tokenEmMemoria,
-  renovarToken: async () => {
-    // O endpoint de refresh será implementado nas fases de identidade (Fase 1).
-    // Até lá, não há sessão para renovar.
-    return null;
-  },
+  renovarToken: renovarPeloCookie,
 });
+
+/** Usado na abertura da página para restaurar a sessão. */
+export const restaurarSessao = renovarPeloCookie;

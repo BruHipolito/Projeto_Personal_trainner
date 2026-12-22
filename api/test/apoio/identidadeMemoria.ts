@@ -8,7 +8,7 @@ import { Usuario, type DadosUsuario } from "../../src/contextos/identidade/domin
 import { Sessao, type DadosSessao, type MotivoRevogacao } from "../../src/contextos/identidade/dominio/Sessao.js";
 import { TokenAcao, type DadosTokenAcao, type TipoTokenAcao } from "../../src/contextos/identidade/dominio/TokenAcao.js";
 import { EmailJaCadastrado } from "../../src/contextos/identidade/dominio/erros.js";
-import type { DependenciasIdentidade, EmailPort, GeradorIdentificadores } from "../../src/contextos/identidade/aplicacao/portas/servicos.js";
+import type { DependenciasIdentidade, EmailPort, GeradorIdentificadores, IdentidadeGoogle } from "../../src/contextos/identidade/aplicacao/portas/servicos.js";
 import type { Relogio } from "../../src/compartilhado/dominio/Relogio.js";
 import type { Express } from "express";
 
@@ -45,10 +45,22 @@ export function criarDependenciasMemoria(relogio: RelogioFixo) {
     },
   };
 
+  /** Identidades Google por ID token. Um token não mapeado é inválido. */
+  const googleIdentidades = new Map<string, IdentidadeGoogle>();
+
   const deps: DependenciasIdentidade = {
+    google: {
+      async verificarIdToken(idToken) {
+        return googleIdentidades.get(idToken) ?? null;
+      },
+    },
     usuarios: {
       async buscarPorEmail(e) {
         const achado = [...usuarios.values()].find((u) => u.email === e);
+        return achado ? Usuario.reidratar({ ...achado }) : null;
+      },
+      async buscarPorGoogleSub(sub) {
+        const achado = [...usuarios.values()].find((u) => u.googleSub === sub);
         return achado ? Usuario.reidratar({ ...achado }) : null;
       },
       async buscarPorUuid(uuid) {
@@ -117,6 +129,7 @@ export function criarDependenciasMemoria(relogio: RelogioFixo) {
 
   return {
     deps,
+    googleIdentidades,
     usuarios,
     sessoes,
     emails,

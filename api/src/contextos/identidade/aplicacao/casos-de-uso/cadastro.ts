@@ -4,7 +4,7 @@ import { Nome } from "../../dominio/Nome.js";
 import { SenhaPlana } from "../../dominio/SenhaPlana.js";
 import { TokenAcao } from "../../dominio/TokenAcao.js";
 import { Usuario, type Papel } from "../../dominio/Usuario.js";
-import { EmailJaCadastrado, TermosNaoAceitos, TokenInvalido } from "../../dominio/erros.js";
+import { EmailIndisponivel, EmailJaCadastrado, TermosNaoAceitos, TokenInvalido } from "../../dominio/erros.js";
 import type { DependenciasIdentidade } from "../portas/servicos.js";
 
 const MS_POR_HORA = 3_600_000;
@@ -69,14 +69,42 @@ export async function cadastrar(d: DependenciasIdentidade, entrada: EntradaCadas
   return { uuid: usuario.uuid, emailEnviado };
 }
 
-/** UC-02-A: confirma o e-mail com token de uso único (RN-02A.2). */
+/**
+ * UC-02-A e UC-17 (troca de e-mail): confirma com token de uso único (RN-02A.2).
+ * Na troca, o e-mail novo passa a valer e o anterior recebe um aviso (RN-17.5).
+ */
 export async function confirmarEmail(d: DependenciasIdentidade, tokenBruto: string): Promise<void> {
   const agora = d.relogio.agora();
   const token = await d.tokens.buscarPorHash(d.ids.hashDe(tokenBruto));
-  if (!token || token.tipo !== "CONFIRMAR_EMAIL" || !token.valido(agora)) throw new TokenInvalido();
+  const tipoValido = token?.tipo === "CONFIRMAR_EMAIL" || token?.tipo === "CONFIRMAR_NOVO_EMAIL";
+  if (!token || !tipoValido || !token.valido(agora)) throw new TokenInvalido();
 
   const usuario = await d.usuarios.buscarPorUuid(token.usuarioUuid);
   if (!usuario) throw new TokenInvalido();
+
+  if (token.tipo === "CONFIRMAR_NOVO_EMAIL") {
+    if (!token.emailNovo) throw new TokenInvalido();
+    const emailAnterior = usuario.email;
+    usuario.alterarEmail(Email.criar(token.emailNovo));
+    try {
+      await d.usuarios.salvar(usuario);
+    } catch (erro) {
+      if (erro instanceof EmailJaCadastrado) throw new EmailIndisponivel();
+      throw erro;
+    }
+    token.marcarUsado(agora);
+    await d.tokens.salvar(token);
+    try {
+      await d.email.enviar({
+        para: emailAnterior,
+        assunto: "Seu e-mail na EloFit foi alterado",
+        texto: "O e-mail da sua conta EloFit foi trocado. Se não foi você, entre em contato com a gente.",
+      });
+    } catch {
+      // O aviso é melhor esforço: a troca já está valendo.
+    }
+    return;
+  }
 
   token.marcarUsado(agora);
   usuario.confirmarEmail(agora);

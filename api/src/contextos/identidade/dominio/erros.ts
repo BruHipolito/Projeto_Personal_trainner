@@ -81,3 +81,39 @@ export class NaoAutenticado extends ErroAcesso {
     super("AUTENTICACAO.NAO_AUTENTICADO", "Entre para continuar.", 401);
   }
 }
+
+export class EmailIndisponivel extends ErroDominio {
+  constructor() {
+    super("IDENTIDADE.EMAIL_INDISPONIVEL", "Não foi possível usar este e-mail.");
+  }
+}
+
+export class EmailFixoGoogle extends ErroDominio {
+  constructor() {
+    super("IDENTIDADE.EMAIL_FIXO_GOOGLE", "Contas criadas com Google não trocam de e-mail. O e-mail vem da sua conta Google.");
+  }
+}
+
+export class VincularComSenha extends ErroAplicacao {
+  constructor() {
+    super("IDENTIDADE.VINCULAR_COM_SENHA", "Já existe uma conta com este e-mail. Entre com sua senha para vincular o Google.", 409);
+  }
+}
+
+export class ContaGoogleNaoEncontrada extends ErroAplicacao {
+  constructor() {
+    super("IDENTIDADE.CONTA_NAO_ENCONTRADA", "Não encontramos uma conta com este Google. Crie uma conta primeiro.", 404);
+  }
+}
+
+export class GoogleInvalido extends ErroAcesso {
+  constructor() {
+    super("IDENTIDADE.GOOGLE_INVALIDO", "Não foi possível confirmar sua conta Google. Tente de novo.", 401);
+  }
+}
+
+export class GoogleEmailNaoVerificado extends ErroDominio {
+  constructor() {
+    super("IDENTIDADE.GOOGLE_EMAIL_NAO_VERIFICADO", "Sua conta Google não tem um e-mail verificado. Use outra conta ou crie uma conta com e-mail e senha.");
+  }
+}

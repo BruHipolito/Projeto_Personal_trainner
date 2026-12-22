@@ -7,6 +7,7 @@ import type { TokenAcao, TipoTokenAcao } from "./TokenAcao.js";
 export interface UsuarioRepositorio {
   buscarPorEmail(email: string): Promise<Usuario | null>;
   buscarPorUuid(uuid: string): Promise<Usuario | null>;
+  buscarPorGoogleSub(googleSub: string): Promise<Usuario | null>;
   salvar(usuario: Usuario): Promise<void>;
   registrarTermos(usuarioUuid: string, aceites: { tipo: "TERMOS_USO" | "POLITICA_PRIVACIDADE"; versao: string; aceitoEm: Date }[]): Promise<void>;
 }

@@ -3,24 +3,28 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { BoasVindas } from "./BoasVindas";
-import { CadastroAluno, pendenciasSenha, validarCadastro } from "./CadastroAluno";
+import { CadastroAluno } from "./CadastroAluno";
+import { pendenciasSenha, validarCadastro } from "./regrasCadastro";
 import { ProvedorToast } from "../../componentes/base/Toast";
 import { ErroHttp } from "../../compartilhado/http/clienteHttp";
+import { ProvedorAutenticacao } from "../../autenticacao/ContextoAutenticacao";
 
 const cadastrarAlunoMock = vi.fn();
 vi.mock("../../api/identidade", () => ({
-  cadastrarAluno: (entrada: unknown) => cadastrarAlunoMock(entrada),
+  cadastrarConta: (_perfil: unknown, entrada: unknown) => cadastrarAlunoMock(entrada),
 }));
 
 function telaCadastro() {
   return render(
     <ProvedorToast>
+    <ProvedorAutenticacao>
       <MemoryRouter initialEntries={["/aluno/cadastro"]}>
         <Routes>
           <Route path="/aluno/cadastro" element={<CadastroAluno />} />
           <Route path="/" element={<p>início</p>} />
         </Routes>
       </MemoryRouter>
+    </ProvedorAutenticacao>
     </ProvedorToast>,
   );
 }

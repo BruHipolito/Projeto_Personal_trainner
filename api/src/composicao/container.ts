@@ -13,6 +13,7 @@ import { criarPrismaTokenAcaoRepositorio } from "../contextos/identidade/infraes
 import { criarBcryptHasher } from "../contextos/identidade/infraestrutura/BcryptHasher.js";
 import { criarJoseTokenAcesso } from "../contextos/identidade/infraestrutura/JoseTokenAcesso.js";
 import { criarResendEmailAdaptador } from "../contextos/identidade/infraestrutura/ResendEmailAdaptador.js";
+import { criarGoogleAuthJose } from "../contextos/identidade/infraestrutura/GoogleAuthJose.js";
 import { geradorCriptografico } from "../contextos/identidade/infraestrutura/GeradorCriptografico.js";
 
 /**
@@ -40,6 +41,7 @@ export function montarDependencias(config: Configuracao, versaoApi: string): Dep
     hasher: criarBcryptHasher(CUSTO_BCRYPT),
     acesso: criarJoseTokenAcesso(config.JWT_CHAVES, config.JWT_CHAVE_ATIVA),
     email: criarResendEmailAdaptador({ apiKey: config.RESEND_API_KEY, remetente: config.EMAIL_REMETENTE }),
+    google: criarGoogleAuthJose(config.GOOGLE_CLIENT_ID),
     ids: geradorCriptografico,
     relogio: relogioSistema,
     origemFront: config.ORIGEM_FRONT,
