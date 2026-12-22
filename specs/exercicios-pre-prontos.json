@@ -1,0 +1,54 @@
+{
+  "$descricao": "Exercícios pré-prontos da plataforma EloFit. Carregados por seed na migração inicial (criado_por_personal_id = NULL). Fonte: consenso de exercícios básicos de musculação (ver specs/data-modeling.md §5.6) e exercícios já presentes nas telas do design. Revisar com um profissional de educação física antes do lançamento.",
+  "$grupos": ["PERNAS", "COSTAS", "PEITO", "OMBROS", "BRACOS", "CORE"],
+  "$equipamentos": ["barra", "halteres", "máquina", "polia", "peso corporal", "smith", "banco"],
+  "$imagens": "Caminho relativo a web/public/. Os três exercícios com imagem já existem em design/assets/exercises/ (PNG, a converter para WebP). Os demais ficam como null: o front mostra o ícone de halteres (HANDOFF §5.2).",
+  "exercicios": [
+    { "slug": "agachamento-livre", "nome": "Agachamento livre", "grupo": "PERNAS", "equipamento": "barra", "imagem": "exercicios/agachamento-livre.webp", "alternativas": ["agachamento-smith", "cadeira-extensora"] },
+    { "slug": "agachamento-smith", "nome": "Agachamento no smith", "grupo": "PERNAS", "equipamento": "smith", "imagem": null, "alternativas": [] },
+    { "slug": "leg-press-45", "nome": "Leg press 45°", "grupo": "PERNAS", "equipamento": "máquina", "imagem": "exercicios/leg-press-45.webp", "alternativas": [] },
+    { "slug": "cadeira-extensora", "nome": "Cadeira extensora", "grupo": "PERNAS", "equipamento": "máquina", "imagem": null, "alternativas": [] },
+    { "slug": "mesa-flexora", "nome": "Mesa flexora", "grupo": "PERNAS", "equipamento": "máquina", "imagem": null, "alternativas": [] },
+    { "slug": "cadeira-adutora", "nome": "Cadeira adutora", "grupo": "PERNAS", "equipamento": "máquina", "imagem": null, "alternativas": [] },
+    { "slug": "afundo-halteres", "nome": "Afundo com halteres", "grupo": "PERNAS", "equipamento": "halteres", "imagem": "exercicios/afundo-halteres.webp", "alternativas": ["afundo-smith"] },
+    { "slug": "afundo-smith", "nome": "Afundo no smith", "grupo": "PERNAS", "equipamento": "smith", "imagem": null, "alternativas": [] },
+    { "slug": "stiff", "nome": "Stiff com barra", "grupo": "PERNAS", "equipamento": "barra", "imagem": null, "alternativas": [] },
+    { "slug": "elevacao-pelvica", "nome": "Elevação pélvica", "grupo": "PERNAS", "equipamento": "barra", "imagem": null, "alternativas": [] },
+    { "slug": "panturrilha-em-pe", "nome": "Panturrilha em pé", "grupo": "PERNAS", "equipamento": "máquina", "imagem": null, "alternativas": [] },
+
+    { "slug": "supino-reto-barra", "nome": "Supino reto com barra", "grupo": "PEITO", "equipamento": "barra", "imagem": null, "alternativas": ["supino-reto-halteres"] },
+    { "slug": "supino-reto-halteres", "nome": "Supino reto com halteres", "grupo": "PEITO", "equipamento": "halteres", "imagem": null, "alternativas": [] },
+    { "slug": "supino-inclinado-halteres", "nome": "Supino inclinado com halteres", "grupo": "PEITO", "equipamento": "halteres", "imagem": null, "alternativas": [] },
+    { "slug": "supino-maquina", "nome": "Supino na máquina", "grupo": "PEITO", "equipamento": "máquina", "imagem": null, "alternativas": [] },
+    { "slug": "crucifixo-halteres", "nome": "Crucifixo com halteres", "grupo": "PEITO", "equipamento": "halteres", "imagem": null, "alternativas": [] },
+    { "slug": "crossover-polia", "nome": "Crossover na polia", "grupo": "PEITO", "equipamento": "polia", "imagem": null, "alternativas": [] },
+    { "slug": "flexao-de-bracos", "nome": "Flexão de braços", "grupo": "PEITO", "equipamento": "peso corporal", "imagem": null, "alternativas": [] },
+
+    { "slug": "barra-fixa", "nome": "Barra fixa", "grupo": "COSTAS", "equipamento": "peso corporal", "imagem": null, "alternativas": ["puxada-frontal"] },
+    { "slug": "puxada-frontal", "nome": "Puxada frontal", "grupo": "COSTAS", "equipamento": "polia", "imagem": null, "alternativas": [] },
+    { "slug": "remada-curvada-barra", "nome": "Remada curvada com barra", "grupo": "COSTAS", "equipamento": "barra", "imagem": null, "alternativas": [] },
+    { "slug": "remada-baixa-polia", "nome": "Remada baixa na polia", "grupo": "COSTAS", "equipamento": "polia", "imagem": null, "alternativas": [] },
+    { "slug": "remada-unilateral-halteres", "nome": "Remada unilateral com halteres", "grupo": "COSTAS", "equipamento": "halteres", "imagem": null, "alternativas": [] },
+    { "slug": "levantamento-terra", "nome": "Levantamento terra", "grupo": "COSTAS", "equipamento": "barra", "imagem": null, "alternativas": [] },
+
+    { "slug": "desenvolvimento-halteres", "nome": "Desenvolvimento com halteres", "grupo": "OMBROS", "equipamento": "halteres", "imagem": null, "alternativas": ["desenvolvimento-maquina"] },
+    { "slug": "desenvolvimento-maquina", "nome": "Desenvolvimento na máquina", "grupo": "OMBROS", "equipamento": "máquina", "imagem": null, "alternativas": [] },
+    { "slug": "elevacao-lateral", "nome": "Elevação lateral", "grupo": "OMBROS", "equipamento": "halteres", "imagem": null, "alternativas": [] },
+    { "slug": "elevacao-frontal", "nome": "Elevação frontal", "grupo": "OMBROS", "equipamento": "halteres", "imagem": null, "alternativas": [] },
+    { "slug": "crucifixo-inverso", "nome": "Crucifixo inverso", "grupo": "OMBROS", "equipamento": "halteres", "imagem": null, "alternativas": [] },
+
+    { "slug": "rosca-direta-barra", "nome": "Rosca direta com barra", "grupo": "BRACOS", "equipamento": "barra", "imagem": null, "alternativas": ["rosca-alternada-halteres"] },
+    { "slug": "rosca-alternada-halteres", "nome": "Rosca alternada com halteres", "grupo": "BRACOS", "equipamento": "halteres", "imagem": null, "alternativas": [] },
+    { "slug": "rosca-martelo", "nome": "Rosca martelo", "grupo": "BRACOS", "equipamento": "halteres", "imagem": null, "alternativas": [] },
+    { "slug": "triceps-polia", "nome": "Tríceps na polia", "grupo": "BRACOS", "equipamento": "polia", "imagem": null, "alternativas": [] },
+    { "slug": "triceps-testa", "nome": "Tríceps testa", "grupo": "BRACOS", "equipamento": "barra", "imagem": null, "alternativas": [] },
+    { "slug": "triceps-frances", "nome": "Tríceps francês com halter", "grupo": "BRACOS", "equipamento": "halteres", "imagem": null, "alternativas": [] },
+    { "slug": "mergulho-banco", "nome": "Mergulho no banco", "grupo": "BRACOS", "equipamento": "banco", "imagem": null, "alternativas": [] },
+
+    { "slug": "prancha-frontal", "nome": "Prancha frontal", "grupo": "CORE", "equipamento": "peso corporal", "imagem": null, "alternativas": [] },
+    { "slug": "prancha-lateral", "nome": "Prancha lateral", "grupo": "CORE", "equipamento": "peso corporal", "imagem": null, "alternativas": [] },
+    { "slug": "abdominal-supra", "nome": "Abdominal supra", "grupo": "CORE", "equipamento": "peso corporal", "imagem": null, "alternativas": [] },
+    { "slug": "abdominal-infra", "nome": "Abdominal infra", "grupo": "CORE", "equipamento": "peso corporal", "imagem": null, "alternativas": [] },
+    { "slug": "abdominal-polia", "nome": "Abdominal na polia", "grupo": "CORE", "equipamento": "polia", "imagem": null, "alternativas": [] }
+  ]
+}

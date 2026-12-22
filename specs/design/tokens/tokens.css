@@ -1,0 +1,77 @@
+/* EloFit — design tokens (CSS custom properties)
+ * Fonte: tokens.json / coleção "Paleta" no Figma.
+ * Fontes: Sora (títulos) e Manrope (textos), ambas no Google Fonts.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Sora:wght@600;700&display=swap");
+
+:root {
+  /* Marca */
+  --color-navy: #071a33;
+  --color-blue: #12345a;
+  --color-lime: #a8f000;
+  --color-gray: #eaf0f5;
+  --color-white: #ffffff;
+
+  /* Apoio */
+  --color-alert: #ff6b4a;
+  --color-text-muted: #5c6e85;
+
+  /* Tons (com transparência) */
+  --tint-alert-8: rgb(255 107 74 / 0.08);
+  --tint-alert-14: rgb(255 107 74 / 0.14);
+  --tint-lime-18: rgb(168 240 0 / 0.18);
+  --tint-lime-30: rgb(168 240 0 / 0.3);
+  --tint-blue-12: rgb(18 52 90 / 0.12);
+  --tint-blue-15: rgb(18 52 90 / 0.15);
+  --tint-blue-20: rgb(18 52 90 / 0.2);
+  --tint-blue-30: rgb(18 52 90 / 0.3);
+  --tint-gray-70: rgb(234 240 245 / 0.7);
+  --tint-navy-72: rgb(7 26 51 / 0.72);
+
+  /* Semânticos */
+  --bg-app: var(--color-gray);
+  --bg-dark: var(--color-navy);
+  --surface: var(--color-white);
+  --surface-on-dark: var(--color-blue);
+  --text: var(--color-navy);
+  --text-muted: var(--color-text-muted);
+  --text-on-dark: var(--color-white);
+  --text-on-dark-muted: var(--tint-gray-70);
+  --action-primary-bg: var(--color-lime);
+  --action-primary-text: var(--color-navy);
+  --border-field: rgb(18 52 90 / 0.18);
+  --border-subtle: var(--tint-blue-12);
+  --overlay: var(--tint-navy-72);
+
+  /* Tipografia */
+  --font-display: "Sora", sans-serif;
+  --font-body: "Manrope", sans-serif;
+
+  /* Espaçamento */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Raios */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+  --radius-pill: 999px;
+
+  /* Tamanhos */
+  --button-height: 52px;
+  --field-height: 52px;
+  --tabbar-height: 84px;
+  --sidebar-width: 264px;
+  --touch-min: 44px;
+}

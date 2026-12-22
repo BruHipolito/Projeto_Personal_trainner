@@ -1,0 +1,16 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/progresso">
+<g id="progress-arrow">
+<path id="Vector" d="M7 22L18 14L26 17L40 6M40 15V6H31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+<g id="bar-low">
+<path id="Vector_2" d="M9 31H13C14.1046 31 15 31.8954 15 33V40C15 41.1046 14.1046 42 13 42H9C7.89543 42 7 41.1046 7 40V33C7 31.8954 7.89543 31 9 31Z" stroke-width="4" stroke="currentColor"/>
+</g>
+<g id="bar-middle">
+<path id="Vector_3" d="M22 27H26C27.1046 27 28 27.8954 28 29V40C28 41.1046 27.1046 42 26 42H22C20.8954 42 20 41.1046 20 40V29C20 27.8954 20.8954 27 22 27Z" stroke-width="4" stroke="currentColor"/>
+</g>
+<g id="bar-high">
+<path id="Vector_4" d="M35 22H39C40.1046 22 41 22.8954 41 24V40C41 41.1046 40.1046 42 39 42H35C33.8954 42 33 41.1046 33 40V24C33 22.8954 33.8954 22 35 22Z" stroke-width="4" stroke="currentColor"/>
+</g>
+</g>
+</svg>

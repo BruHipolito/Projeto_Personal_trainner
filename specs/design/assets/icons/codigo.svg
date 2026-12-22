@@ -1,0 +1,11 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/codigo">
+<g id="chain-link">
+<path id="Vector" d="M22 24L18 28C15 31 10 30 7 27C4 24 4 19 7 16L16 7C19 4 24 4 27 7C30 10 30 15 27 18L24 21" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+<g id="key">
+<path id="Vector_2" d="M20 14C23 13 26 14 28 16L32 20C36 24 36 29 32 32C28 35 24 35 21 32L17 28C14 25 14 22 16 20" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Vector_3" d="M32 32L42 42M37 37L41 33M41 41L44 38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,843 @@
+// =============================================================================
+// EloFit — schema Prisma (MySQL 8)
+// Fonte: specs/data-modeling.md. Arquitetura: specs/architecture.md.
+//
+// Convenções:
+//  - Campos em camelCase; colunas em snake_case (@map), como na modelagem.
+//  - id interno: BIGINT UNSIGNED autoincrement. uuid público: BINARY(16), UUID v7
+//    gerado pela aplicação (ADR-007).
+//  - Datas e horas em UTC (DATETIME(3)). Datas de calendário em DATE (fuso da
+//    aplicação: America/Sao_Paulo).
+//
+// O que o Prisma NÃO expressa e fica em prisma/sql/constraints.sql:
+//  - CHECKs (faixas de peso, altura, intensidade etc.).
+//  - Colunas geradas com índice único parcial (um código ativo por personal,
+//    um vínculo ativo por aluno, um consentimento vigente por tipo).
+//  - Essas colunas são aplicadas numa migração SQL logo após o `migrate`.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------------------------------------------------------
+// Enumerações
+// -----------------------------------------------------------------------------
+
+/// Papel da conta. Uma conta tem um único papel (E-05.4).
+enum Papel {
+  PERSONAL
+  ALUNO
+}
+
+enum TipoTokenAcao {
+  CONFIRMAR_EMAIL
+  REDEFINIR_SENHA
+  CONFIRMAR_NOVO_EMAIL
+}
+
+enum TipoTermo {
+  TERMOS_USO
+  POLITICA_PRIVACIDADE
+}
+
+enum TipoMedicao {
+  PESO
+  CINTURA
+  QUADRIL
+  BRACO
+  COXA
+}
+
+enum OrigemMedicao {
+  QUESTIONARIO
+  MANUAL
+}
+
+enum MotivoRevogacao {
+  LOGOUT
+  TROCA_SENHA
+  TODOS_DISPOSITIVOS
+  REUSO_DETECTADO
+  EXPIRADA
+  CONTA_EXCLUIDA
+}
+
+enum RecursoAuditoria {
+  QUESTIONARIO
+  EXECUCOES
+  RELATOS
+  OBSERVACOES
+  TREINO_ATUAL
+  HISTORICO
+}
+
+enum MotivoEncerramento {
+  DESVINCULADO_PELO_PERSONAL
+  TROCA_DE_PERSONAL
+  CONTA_EXCLUIDA
+}
+
+/// Uma checkbox cobre tratamento de dados de saúde e compartilhamento com o personal (RN-07.2, RN-08.2).
+enum TipoConsentimento {
+  DADOS_SAUDE_E_COMPARTILHAMENTO
+}
+
+enum Objetivo {
+  HIPERTROFIA
+  EMAGRECIMENTO
+  CONDICIONAMENTO
+  REABILITACAO
+  SAUDE_GERAL
+}
+
+enum NivelExperiencia {
+  INICIANTE
+  INTERMEDIARIO
+  AVANCADO
+}
+
+enum GrupoMuscular {
+  PERNAS
+  COSTAS
+  PEITO
+  OMBROS
+  BRACOS
+  CORE
+}
+
+enum TipoPlano {
+  PADRAO
+  ALTERNATIVO
+  MODELO
+}
+
+enum StatusPlano {
+  RASCUNHO
+  PUBLICADO
+  CANCELADO
+}
+
+enum MotivoAlternativo {
+  LESAO
+  DOR
+  RESTRICAO
+  PROBLEMA_SAUDE
+}
+
+enum StatusRelato {
+  ABERTO
+  ATENDIDO
+}
+
+// =============================================================================
+// IDENTIDADE
+// =============================================================================
+
+/// Conta de acesso. Nunca apagada fisicamente pela aplicação: após a carência
+/// (30 dias) é anonimizada (data-modeling §8).
+model Usuario {
+  id                   BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid                 Bytes     @unique @db.Binary(16)
+  papel                Papel
+  /// RN-02.4: 2 a 100 caracteres. Validado no domínio.
+  nome                 String    @db.VarChar(100)
+  /// RN-02.1: único na plataforma. Gravado em minúsculas.
+  email                String    @unique @db.VarChar(254)
+  /// RN-02.3: somente hash bcrypt. Nulo em contas só Google (RN-14.3).
+  senhaHash            String?   @map("senha_hash") @db.VarChar(60)
+  /// Identificador estável da conta Google (RN-02.6).
+  googleSub            String?   @unique @map("google_sub") @db.VarChar(255)
+  /// RN-02.5 e RN-05.3: obrigatório para login por senha.
+  emailConfirmadoEm    DateTime? @map("email_confirmado_em") @db.DateTime(3)
+  /// RN-03.1: zerado em login bem-sucedido.
+  tentativasFalhas     Int       @default(0) @map("tentativas_falhas") @db.UnsignedSmallInt
+  /// RN-03.1: bloqueio temporário (proposta: 15 minutos, V-DM-7).
+  bloqueadoAte         DateTime? @map("bloqueado_ate") @db.DateTime(3)
+  senhaAlteradaEm      DateTime? @map("senha_alterada_em") @db.DateTime(3)
+  avatarUrl            String?   @map("avatar_url") @db.VarChar(500)
+  criadoEm             DateTime  @default(now()) @map("criado_em") @db.DateTime(3)
+  atualizadoEm         DateTime  @updatedAt @map("atualizado_em") @db.DateTime(3)
+  /// UC-15 e RN-15.3: conta inacessível desde aqui; purga após 30 dias.
+  exclusaoSolicitadaEm DateTime? @map("exclusao_solicitada_em") @db.DateTime(3)
+  /// Limite de 1 exportação a cada 24 h (architecture §13).
+  ultimaExportacaoEm   DateTime? @map("ultima_exportacao_em") @db.DateTime(3)
+
+  personal               Personal?
+  tokensAcao             TokenAcao[]
+  sessoes                Sessao[]
+  questionario           Questionario?
+  consentimentos         Consentimento[]
+  termosAceites          TermoAceite[]
+  medicoes               Medicao[]
+  sessoesTreino          SessaoTreino[]
+  aderenciasSemanais     AderenciaSemanal[]
+  vinculosComoAluno      Vinculo[]               @relation("VinculoAluno")
+  planosRecebidos        PlanoTreino[]           @relation("PlanoAluno")
+  seriesExecutadas       SerieExecutada[]
+  comentarios            ComentarioExercicio[]
+  relatosDor             RelatoDor[]             @relation("RelatoAluno")
+  substituicoes          SubstituicaoExercicio[]
+  observacoesRecebidas   ObservacaoPrivada[]     @relation("ObservacaoAluno")
+  auditoriasComoPersonal AuditoriaAcesso[]       @relation("AuditoriaPersonal")
+  auditoriasComoAluno    AuditoriaAcesso[]       @relation("AuditoriaAluno")
+
+  @@index([papel, exclusaoSolicitadaEm])
+  @@map("usuarios")
+}
+
+/// Tokens de uso único (confirmação de e-mail e recuperação de senha).
+/// Guardados como hash SHA-256 (RN-02A.2, RN-14.1).
+model TokenAcao {
+  id        BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  usuarioId BigInt        @map("usuario_id") @db.UnsignedBigInt
+  tipo      TipoTokenAcao
+  /// SHA-256 do token. O token em texto existe apenas no e-mail.
+  tokenHash String        @unique @map("token_hash") @db.Char(64)
+  /// Só para CONFIRMAR_NOVO_EMAIL (RN-17.4): o e-mail troca apenas quando o token é usado.
+  emailNovo String?       @map("email_novo") @db.VarChar(254)
+  /// Confirmação: 24 h (RN-02A.1). Recuperação: 30 min (RN-14.1).
+  expiraEm  DateTime      @map("expira_em") @db.DateTime(3)
+  /// Uso único: preenchido ao usar (RN-02A.2).
+  usadoEm   DateTime?     @map("usado_em") @db.DateTime(3)
+  /// Base do limite de 5 reenvios por hora (E-02A.2).
+  criadoEm  DateTime      @default(now()) @map("criado_em") @db.DateTime(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, tipo, criadoEm])
+  @@map("tokens_acao")
+}
+
+/// Um login em um dispositivo. Agrupa a família de refresh tokens (architecture §5.3).
+model Sessao {
+  id               BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  /// Valor do claim `sid` do JWT.
+  uuid             Bytes            @unique @db.Binary(16)
+  usuarioId        BigInt           @map("usuario_id") @db.UnsignedBigInt
+  criadaEm         DateTime         @default(now()) @map("criada_em") @db.DateTime(3)
+  /// RN-03.2: expira após 7 dias sem uso. Atualizado a cada renovação.
+  ultimoUsoEm      DateTime         @map("ultimo_uso_em") @db.DateTime(3)
+  /// Vida máxima independente de uso (proposta, V-DM-2).
+  expiraAbsolutaEm DateTime         @map("expira_absoluta_em") @db.DateTime(3)
+  /// Preenchido em logout, troca de senha, revogação total ou reuso detectado.
+  revogadaEm       DateTime?        @map("revogada_em") @db.DateTime(3)
+  motivoRevogacao  MotivoRevogacao? @map("motivo_revogacao")
+  /// Resumo do dispositivo (ex.: "Chrome · Android"). Não guardar user agent completo.
+  userAgentResumo  String?          @map("user_agent_resumo") @db.VarChar(120)
+  /// Hash do IP do login. Nunca o IP em texto.
+  ipHash           String?          @map("ip_hash") @db.Char(64)
+
+  usuario       Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([usuarioId, revogadaEm])
+  @@index([ultimoUsoEm])
+  @@map("sessoes")
+}
+
+/// Uma linha por renovação. Reusar uma linha já usada revoga a sessão.
+model RefreshToken {
+  id        BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  sessaoId  BigInt    @map("sessao_id") @db.UnsignedBigInt
+  /// SHA-256 do token opaco de 256 bits.
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  emitidoEm DateTime  @default(now()) @map("emitido_em") @db.DateTime(3)
+  /// Preenchido na rotação. Apresentar um token com este campo revoga a sessão.
+  usadoEm   DateTime? @map("usado_em") @db.DateTime(3)
+
+  sessao Sessao @relation(fields: [sessaoId], references: [id], onDelete: Cascade)
+
+  @@index([sessaoId])
+  @@map("refresh_tokens")
+}
+
+/// Quando um personal lê dados sensíveis de um aluno. Não guarda o conteúdo lido.
+/// Retenção: 1 ano (V-DM-9).
+model AuditoriaAcesso {
+  id                BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  personalUsuarioId BigInt           @map("personal_usuario_id") @db.UnsignedBigInt
+  alunoUsuarioId    BigInt           @map("aluno_usuario_id") @db.UnsignedBigInt
+  recurso           RecursoAuditoria
+  criadoEm          DateTime         @default(now()) @map("criado_em") @db.DateTime(3)
+  ipHash            String?          @map("ip_hash") @db.Char(64)
+
+  personal Usuario @relation("AuditoriaPersonal", fields: [personalUsuarioId], references: [id])
+  aluno    Usuario @relation("AuditoriaAluno", fields: [alunoUsuarioId], references: [id])
+
+  @@index([personalUsuarioId, criadoEm])
+  @@index([alunoUsuarioId, criadoEm])
+  @@map("auditoria_acessos")
+}
+
+// =============================================================================
+// VÍNCULO
+// =============================================================================
+
+/// Perfil do personal. Relação 1:1 com Usuario de papel PERSONAL.
+/// O código ativo é o único com `revogadoEm` nulo (ver constraints.sql).
+model Personal {
+  usuarioId BigInt   @id @map("usuario_id") @db.UnsignedBigInt
+  criadoEm  DateTime @default(now()) @map("criado_em") @db.DateTime(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  codigos                CodigoVinculo[]
+  vinculos               Vinculo[]
+  planos                 PlanoTreino[]          @relation("PlanoPersonal")
+  exercicios             Exercicio[]
+  observacoes            ObservacaoPrivada[]
+  reconhecimentos        ReconhecimentoAlerta[]
+  relatosDor             RelatoDor[]            @relation("RelatoPersonal")
+  comentariosRespondidos ComentarioExercicio[]  @relation("ComentarioRespondidoPor")
+
+  @@map("personais")
+}
+
+/// Histórico de todos os códigos já gerados. Nunca reutilizados (RN-04.2).
+/// Permite distinguir CODIGO_INVALIDO (inexistente) de CODIGO_REVOGADO (E-05.1/E-05.2).
+model CodigoVinculo {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  personalId BigInt    @map("personal_id") @db.UnsignedBigInt
+  /// 8 caracteres alfanuméricos sem o hífen de exibição (RN-04.2).
+  codigo     String    @unique @db.Char(8)
+  criadoEm   DateTime  @default(now()) @map("criado_em") @db.DateTime(3)
+  /// RN-04.5: revogado ao gerar um código novo. Vínculos existentes não são afetados.
+  revogadoEm DateTime? @map("revogado_em") @db.DateTime(3)
+
+  personal Personal  @relation(fields: [personalId], references: [usuarioId], onDelete: Cascade)
+  vinculos Vinculo[]
+
+  @@index([personalId])
+  @@map("codigos_vinculo")
+}
+
+/// Vínculo entre personal e aluno. Coração do modelo de permissões.
+/// Um vínculo ativo por aluno é garantido por `ativo_aluno_id` (constraints.sql).
+model Vinculo {
+  id                 BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid               Bytes               @unique @db.Binary(16)
+  personalId         BigInt              @map("personal_id") @db.UnsignedBigInt
+  alunoId            BigInt              @map("aluno_id") @db.UnsignedBigInt
+  codigoId           BigInt              @map("codigo_id") @db.UnsignedBigInt
+  iniciadoEm         DateTime            @map("iniciado_em") @db.DateTime(3)
+  /// RN-08.1: após encerrado, o personal perde o acesso imediatamente.
+  encerradoEm        DateTime?           @map("encerrado_em") @db.DateTime(3)
+  motivoEncerramento MotivoEncerramento? @map("motivo_encerramento")
+
+  personal Personal      @relation(fields: [personalId], references: [usuarioId], onDelete: Cascade)
+  aluno    Usuario       @relation("VinculoAluno", fields: [alunoId], references: [id], onDelete: Cascade)
+  codigo   CodigoVinculo @relation(fields: [codigoId], references: [id])
+
+  @@index([personalId, encerradoEm])
+  @@index([alunoId, encerradoEm])
+  @@map("vinculos")
+}
+
+/// Observações privadas do personal. Pertencem ao aluno (seguem para o próximo
+/// personal). Só são retornadas com consentimento de compartilhamento vigente (RN-08.2).
+model ObservacaoPrivada {
+  id              BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  alunoId         BigInt   @map("aluno_id") @db.UnsignedBigInt
+  /// Quem escreveu. Preservado após troca de personal.
+  autorPersonalId BigInt   @map("autor_personal_id") @db.UnsignedBigInt
+  /// [SAÚDE] texto livre. Não vai em log, e-mail ou exportação de terceiros.
+  texto           String   @db.VarChar(2000)
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.DateTime(3)
+  atualizadoEm    DateTime @updatedAt @map("atualizado_em") @db.DateTime(3)
+
+  aluno Usuario  @relation("ObservacaoAluno", fields: [alunoId], references: [id], onDelete: Cascade)
+  autor Personal @relation(fields: [autorPersonalId], references: [usuarioId])
+
+  @@index([alunoId, criadoEm])
+  @@map("observacoes_privadas")
+}
+
+// =============================================================================
+// ANAMNESE
+// =============================================================================
+
+/// Questionário atual do aluno. Uma versão por aluno (RN-07.4).
+/// IMC, idade e alerta de saúde são derivados, não persistidos.
+model Questionario {
+  id                BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  alunoId           BigInt           @unique @map("aluno_id") @db.UnsignedBigInt
+  /// Incrementada a cada alteração. Reconhecimento de alerta depende da versão.
+  versao            Int              @default(1) @db.UnsignedInt
+  /// [SAÚDE] RN-07: 20,0 a 300,0 (CHECK em constraints.sql).
+  pesoKg            Decimal          @map("peso_kg") @db.Decimal(5, 1)
+  /// [SAÚDE] 100 a 250 (CHECK em constraints.sql).
+  alturaCm          Int              @map("altura_cm") @db.UnsignedSmallInt
+  /// [SAÚDE] Idade derivada desta data.
+  dataNascimento    DateTime         @map("data_nascimento") @db.Date
+  objetivo          Objetivo
+  /// 1 a 7 (CHECK em constraints.sql).
+  diasPorSemana     Int              @map("dias_por_semana") @db.UnsignedTinyInt
+  /// 30, 45, 60 ou 90 (CHECK em constraints.sql).
+  tempoPorTreinoMin Int              @map("tempo_por_treino_min") @db.UnsignedSmallInt
+  nivelExperiencia  NivelExperiencia @map("nivel_experiencia")
+  /// [SAÚDE] Opcional. Se preenchido, gera aviso médico e alerta (RN-07.3, RN-09.1).
+  restricoesTexto   String?          @map("restricoes_texto") @db.VarChar(1000)
+  /// Exibido como "Atualizado pela aluna hoje". Define "Alterado hoje" (tela 07).
+  atualizadoEm      DateTime         @updatedAt @map("atualizado_em") @db.DateTime(3)
+  criadoEm          DateTime         @default(now()) @map("criado_em") @db.DateTime(3)
+
+  aluno           Usuario                   @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  problemas       QuestionarioProblema[]
+  equipamentos    QuestionarioEquipamento[]
+  reconhecimentos ReconhecimentoAlerta[]
+
+  @@map("questionarios")
+}
+
+/// Catálogo de problemas de saúde. Lista final a validar (V-DM-5).
+model ProblemaSaude {
+  codigo    String  @id @db.VarChar(40)
+  descricao String  @db.VarChar(100)
+  ativo     Boolean @default(true)
+
+  questionarios QuestionarioProblema[]
+
+  @@map("problemas_saude")
+}
+
+/// [SAÚDE] Múltipla escolha de problemas de saúde por questionário.
+model QuestionarioProblema {
+  questionarioId BigInt @map("questionario_id") @db.UnsignedBigInt
+  problemaCodigo String @map("problema_codigo") @db.VarChar(40)
+
+  questionario Questionario  @relation(fields: [questionarioId], references: [id], onDelete: Cascade)
+  problema     ProblemaSaude @relation(fields: [problemaCodigo], references: [codigo])
+
+  @@id([questionarioId, problemaCodigo])
+  @@map("questionario_problemas")
+}
+
+/// Catálogo de equipamentos disponíveis. Lista final a validar.
+model Equipamento {
+  codigo    String  @id @db.VarChar(40)
+  descricao String  @db.VarChar(100)
+  ativo     Boolean @default(true)
+
+  questionarios QuestionarioEquipamento[]
+
+  @@map("equipamentos")
+}
+
+/// Equipamentos disponíveis informados no questionário.
+/// RN de domínio: SEM_EQUIPAMENTO não combina com outros.
+model QuestionarioEquipamento {
+  questionarioId    BigInt @map("questionario_id") @db.UnsignedBigInt
+  equipamentoCodigo String @map("equipamento_codigo") @db.VarChar(40)
+
+  questionario Questionario @relation(fields: [questionarioId], references: [id], onDelete: Cascade)
+  equipamento  Equipamento  @relation(fields: [equipamentoCodigo], references: [codigo])
+
+  @@id([questionarioId, equipamentoCodigo])
+  @@map("questionario_equipamentos")
+}
+
+/// Histórico de consentimentos com a versão do texto aceito (prova LGPD).
+/// Um consentimento vigente por aluno é garantido em constraints.sql.
+model Consentimento {
+  id          BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  alunoId     BigInt            @map("aluno_id") @db.UnsignedBigInt
+  /// Tipo único (DADOS_SAUDE_E_COMPARTILHAMENTO). Obrigatório para salvar o questionário (RN-07.2).
+  tipo        TipoConsentimento
+  /// Versão do texto apresentado ao aluno (ex.: "2026-01"). Texto final em validação.
+  versaoTexto String            @map("versao_texto") @db.VarChar(20)
+  concedidoEm DateTime          @map("concedido_em") @db.DateTime(3)
+  /// RN-08.2: o aluno pode revogar a qualquer momento (efeitos em V-DM-21).
+  revogadoEm  DateTime?         @map("revogado_em") @db.DateTime(3)
+
+  aluno Usuario @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+
+  @@index([alunoId])
+  @@map("consentimentos")
+}
+
+/// Aceite dos termos de uso e da política de privacidade no cadastro (RN-02.7).
+model TermoAceite {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  usuarioId   BigInt    @map("usuario_id") @db.UnsignedBigInt
+  tipo        TipoTermo
+  versaoTexto String    @map("versao_texto") @db.VarChar(20)
+  aceitoEm    DateTime  @map("aceito_em") @db.DateTime(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, tipo, versaoTexto])
+  @@map("termos_aceites")
+}
+
+/// Histórico de medidas corporais (UC-21). Não se sobrescreve: a série temporal é o produto.
+/// Lista de tipos em V-DM-17 (proposta). Valor em kg para PESO e cm para os demais.
+model Medicao {
+  id       BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid     Bytes         @unique @db.Binary(16)
+  alunoId  BigInt        @map("aluno_id") @db.UnsignedBigInt
+  tipo     TipoMedicao
+  /// Faixas por tipo em constraints.sql.
+  valor    Decimal       @db.Decimal(5, 1)
+  data     DateTime      @db.Date
+  /// RN-07.6: salvar o questionário com peso grava uma medição QUESTIONARIO.
+  origem   OrigemMedicao
+  criadoEm DateTime      @default(now()) @map("criado_em") @db.DateTime(3)
+
+  aluno Usuario @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+
+  @@unique([alunoId, tipo, data])
+  @@index([alunoId, tipo, data])
+  @@map("medicoes")
+}
+
+/// O personal leu e considerou o alerta de saúde antes de publicar (RN-09.1).
+/// Ao o aluno alterar o questionário, a versão muda e o reconhecimento é refeito.
+model ReconhecimentoAlerta {
+  id                 BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  questionarioId     BigInt   @map("questionario_id") @db.UnsignedBigInt
+  questionarioVersao Int      @map("questionario_versao") @db.UnsignedInt
+  personalId         BigInt   @map("personal_id") @db.UnsignedBigInt
+  reconhecidoEm      DateTime @default(now()) @map("reconhecido_em") @db.DateTime(3)
+
+  questionario Questionario @relation(fields: [questionarioId], references: [id], onDelete: Cascade)
+  personal     Personal     @relation(fields: [personalId], references: [usuarioId], onDelete: Cascade)
+
+  @@unique([questionarioId, questionarioVersao, personalId])
+  @@map("reconhecimentos_alerta")
+}
+
+// =============================================================================
+// TREINAMENTO
+// =============================================================================
+
+/// Biblioteca de exercícios. Pré-pronto quando `criadoPorPersonalId` é nulo
+/// (carregado por seed, specs/exercicios-pre-prontos.json).
+model Exercicio {
+  id                  BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid                Bytes         @unique @db.Binary(16)
+  /// Nulo = pré-pronto da plataforma (somente leitura para personais).
+  criadoPorPersonalId BigInt?       @map("criado_por_personal_id") @db.UnsignedBigInt
+  nome                String        @db.VarChar(100)
+  grupo               GrupoMuscular
+  /// Ex.: "barra", "máquina", "halteres".
+  equipamento         String?       @db.VarChar(40)
+  /// Pré-prontos: caminho estático no front. Criados pelo personal: URL do Cloudinary.
+  imagemUrl           String?       @map("imagem_url") @db.VarChar(500)
+  imagemPublicaId     String?       @map("imagem_publica_id") @db.VarChar(200)
+  criadoEm            DateTime      @default(now()) @map("criado_em") @db.DateTime(3)
+  /// Exclusão lógica: treinos antigos continuam referenciando o exercício.
+  excluidoEm          DateTime?     @map("excluido_em") @db.DateTime(3)
+
+  criadoPor               Personal?               @relation(fields: [criadoPorPersonalId], references: [usuarioId], onDelete: SetNull)
+  itens                   PlanoItem[]
+  alternativas            PlanoItemAlternativa[]
+  seriesExecutadas        SerieExecutada[]
+  comentarios             ComentarioExercicio[]
+  substituicoesOriginal   SubstituicaoExercicio[] @relation("SubstituicaoOriginal")
+  substituicoesSubstituto SubstituicaoExercicio[] @relation("SubstituicaoSubstituto")
+  relatosDor              RelatoDor[]
+
+  @@index([criadoPorPersonalId, excluidoEm])
+  @@index([grupo, excluidoEm])
+  @@map("exercicios")
+}
+
+/// Plano de treino. Publicar não apaga o anterior: o histórico e o retorno
+/// ao "último treino publicado" dependem dele (RN-10.9, RN-11.1, RN-06.2).
+/// Vigente: plano PUBLICADO cujo período cobre a data; senão `basePlano` (V-DM-3).
+model PlanoTreino {
+  id                BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid              Bytes              @unique @db.Binary(16)
+  tipo              TipoPlano
+  status            StatusPlano
+  /// Autor. Preservado após troca de personal (RN-06.2).
+  personalId        BigInt             @map("personal_id") @db.UnsignedBigInt
+  /// Nulo para MODELO (são modelos do personal, não atribuídos a alunos).
+  alunoId           BigInt?            @map("aluno_id") @db.UnsignedBigInt
+  /// Para ALTERNATIVO: o plano padrão que ele substitui durante a lesão.
+  planoPrincipalId  BigInt?            @map("plano_principal_id") @db.UnsignedBigInt
+  motivoAlternativo MotivoAlternativo? @map("motivo_alternativo")
+  /// Obrigatório para MODELO.
+  nome              String?            @db.VarChar(100)
+  /// Início do período (tela 09: "Válido de 27/12"). Nulo em rascunho e modelo.
+  validoDe          DateTime?          @map("valido_de") @db.Date
+  /// Nulo = "até alterar" (UC-10, passo 4).
+  validoAte         DateTime?          @map("valido_ate") @db.Date
+  /// Último PADRAO publicado antes deste: para onde o aluno volta (RN-10.9).
+  basePlanoId       BigInt?            @map("base_plano_id") @db.UnsignedBigInt
+  /// Sequencial por aluno e tipo.
+  numeroVersao      Int                @default(1) @map("numero_versao") @db.UnsignedInt
+  /// Controle de concorrência: vira o ETag e valida o If-Match (E-12.2).
+  rowVersion        Int                @default(1) @map("row_version") @db.UnsignedInt
+  /// RN-10.3: o aluno vê a versão publicada imediatamente.
+  publicadoEm       DateTime?          @map("publicado_em") @db.DateTime(3)
+  criadoEm          DateTime           @default(now()) @map("criado_em") @db.DateTime(3)
+  atualizadoEm      DateTime           @updatedAt @map("atualizado_em") @db.DateTime(3)
+
+  personal         Personal      @relation("PlanoPersonal", fields: [personalId], references: [usuarioId], onDelete: Cascade)
+  aluno            Usuario?      @relation("PlanoAluno", fields: [alunoId], references: [id], onDelete: Cascade)
+  planoPrincipal   PlanoTreino?  @relation("PlanoAlternativo", fields: [planoPrincipalId], references: [id], onDelete: SetNull)
+  alternativos     PlanoTreino[] @relation("PlanoAlternativo")
+  planoBase        PlanoTreino?  @relation("PlanoBase", fields: [basePlanoId], references: [id], onDelete: SetNull)
+  planosSeguintes  PlanoTreino[] @relation("PlanoBase")
+  dias             PlanoDia[]
+  relatosAtendidos RelatoDor[]   @relation("RelatoAtendimento")
+
+  @@index([alunoId, status, tipo, validoDe])
+  @@index([personalId, alunoId])
+  @@index([personalId, tipo, status])
+  @@map("planos_treino")
+}
+
+/// Um treino por dia da semana dentro de um plano. Semana começa no domingo (RN-10.5).
+model PlanoDia {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  planoId    BigInt   @map("plano_id") @db.UnsignedBigInt
+  /// 0 = domingo ... 6 = sábado (CHECK em constraints.sql).
+  diaSemana  Int      @map("dia_semana") @db.UnsignedTinyInt
+  /// Ex.: "Treino B · Inferiores & core".
+  rotulo     String?  @db.VarChar(60)
+  /// RN-10.11: duração estimada informada pelo personal, em minutos. Obrigatória para publicar.
+  /// Faixa 5 a 240 (CHECK em constraints.sql; V-DM-18).
+  duracaoMin Int?     @map("duracao_min") @db.UnsignedSmallInt
+  criadoEm   DateTime @default(now()) @map("criado_em") @db.DateTime(3)
+
+  plano PlanoTreino @relation(fields: [planoId], references: [id], onDelete: Cascade)
+  itens PlanoItem[]
+
+  @@unique([planoId, diaSemana])
+  @@map("planos_dias")
+}
+
+/// Exercício dentro de um dia. Séries, repetições, carga e descanso ficam aqui.
+/// `exercicioId` é a chave de continuidade entre versões (RN-10.4).
+model PlanoItem {
+  id               BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid             Bytes    @unique @db.Binary(16)
+  diaId            BigInt   @map("dia_id") @db.UnsignedBigInt
+  exercicioId      BigInt   @map("exercicio_id") @db.UnsignedBigInt
+  /// RN-10.7: ordem definida pelo personal.
+  ordem            Int      @db.UnsignedTinyInt
+  /// RN-10.2: inteiro positivo (CHECK em constraints.sql).
+  series           Int      @db.UnsignedTinyInt
+  /// Por repetição. Exatamente um entre repeticoes e tempoSegundos (CHECK).
+  repeticoes       Int?     @db.UnsignedSmallInt
+  /// Por tempo (ex.: prancha). Exatamente um entre repeticoes e tempoSegundos.
+  tempoSegundos    Int?     @map("tempo_segundos") @db.UnsignedSmallInt
+  /// RN-10.2 e RN-11.3: opcional. Nulo = "sem carga definida".
+  cargaKg          Decimal? @map("carga_kg") @db.Decimal(6, 2)
+  /// Duração do descanso após cada série (cronômetro da tela 05).
+  descansoSegundos Int?     @map("descanso_segundos") @db.UnsignedSmallInt
+  /// RN-10.10: substituição só existe se habilitada neste exercício.
+  substituivel     Boolean  @default(false)
+  /// Ex.: "10 / perna" (V-DM-8).
+  observacao       String?  @db.VarChar(500)
+
+  dia           PlanoDia                @relation(fields: [diaId], references: [id], onDelete: Cascade)
+  exercicio     Exercicio               @relation(fields: [exercicioId], references: [id])
+  alternativas  PlanoItemAlternativa[]
+  substituicoes SubstituicaoExercicio[]
+
+  @@unique([diaId, ordem])
+  @@map("plano_itens")
+}
+
+/// Exercícios que podem substituir um item substituível (tela 09: "Alternativas").
+/// Só faz sentido se `PlanoItem.substituivel` for verdadeiro (regra de domínio).
+model PlanoItemAlternativa {
+  planoItemId BigInt @map("plano_item_id") @db.UnsignedBigInt
+  exercicioId BigInt @map("exercicio_id") @db.UnsignedBigInt
+  ordem       Int    @db.UnsignedTinyInt
+
+  planoItem PlanoItem @relation(fields: [planoItemId], references: [id], onDelete: Cascade)
+  exercicio Exercicio @relation(fields: [exercicioId], references: [id])
+
+  @@id([planoItemId, exercicioId])
+  @@map("plano_item_alternativas")
+}
+
+// =============================================================================
+// EXECUÇÃO
+// =============================================================================
+
+/// Marcação de uma série pelo aluno. Tabela de maior volume (data-modeling §9.1).
+/// O `uuid` é gerado pelo cliente: o PUT é idempotente (E-12.1).
+model SerieExecutada {
+  id                   BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  /// Gerado pelo cliente (idempotência da fila offline).
+  uuid                 Bytes     @unique @db.Binary(16)
+  alunoId              BigInt    @map("aluno_id") @db.UnsignedBigInt
+  /// Dia local da marcação. Só o dia atual é aceito (RN-12.4, E-12.4).
+  data                 DateTime  @db.Date
+  /// Exercício realizado (pode ser o substituto, RN-12.7).
+  exercicioId          BigInt    @map("exercicio_id") @db.UnsignedBigInt
+  numeroSerie          Int       @map("numero_serie") @db.UnsignedTinyInt
+  /// RN-12.2: nulo = desmarcada (permitido no mesmo dia).
+  concluidaEm          DateTime? @map("concluida_em") @db.DateTime(3)
+  /// RN-12.5: carga efetivamente usada, registrada pelo aluno.
+  cargaRealizadaKg     Decimal?  @map("carga_realizada_kg") @db.Decimal(6, 2)
+  repeticoesRealizadas Int?      @map("repeticoes_realizadas") @db.UnsignedSmallInt
+  criadoEm             DateTime  @default(now()) @map("criado_em") @db.DateTime(3)
+  atualizadoEm         DateTime  @updatedAt @map("atualizado_em") @db.DateTime(3)
+
+  aluno     Usuario   @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  exercicio Exercicio @relation(fields: [exercicioId], references: [id])
+
+  @@unique([alunoId, data, exercicioId, numeroSerie])
+  @@index([alunoId, exercicioId, data])
+  @@index([alunoId, data])
+  @@map("series_executadas")
+}
+
+/// Comentário do aluno sobre um exercício, com resposta do personal (RN-12.6).
+/// O fluxo de resposta não está detalhado no caso de uso (V-DM-12).
+model ComentarioExercicio {
+  id                      BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid                    Bytes     @unique @db.Binary(16)
+  alunoId                 BigInt    @map("aluno_id") @db.UnsignedBigInt
+  data                    DateTime  @db.Date
+  exercicioId             BigInt    @map("exercicio_id") @db.UnsignedBigInt
+  texto                   String    @db.VarChar(500)
+  criadoEm                DateTime  @default(now()) @map("criado_em") @db.DateTime(3)
+  respostaPersonal        String?   @map("resposta_personal") @db.VarChar(500)
+  respondidoPorPersonalId BigInt?   @map("respondido_por_personal_id") @db.UnsignedBigInt
+  respondidoEm            DateTime? @map("respondido_em") @db.DateTime(3)
+
+  aluno         Usuario   @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  exercicio     Exercicio @relation(fields: [exercicioId], references: [id])
+  respondidoPor Personal? @relation("ComentarioRespondidoPor", fields: [respondidoPorPersonalId], references: [usuarioId], onDelete: SetNull)
+
+  @@index([alunoId, data])
+  @@map("comentarios_exercicio")
+}
+
+/// Substituições feitas pelo aluno, registradas como "substituído" (RN-10.8, RN-12.7).
+model SubstituicaoExercicio {
+  id                    BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  alunoId               BigInt   @map("aluno_id") @db.UnsignedBigInt
+  data                  DateTime @db.Date
+  planoItemId           BigInt   @map("plano_item_id") @db.UnsignedBigInt
+  /// Preservado mesmo que o item mude depois (RN-10.8: o original permanece registrado).
+  exercicioOriginalId   BigInt   @map("exercicio_original_id") @db.UnsignedBigInt
+  /// Deve constar em PlanoItemAlternativa do item (RN-10.10, regra de domínio).
+  exercicioSubstitutoId BigInt   @map("exercicio_substituto_id") @db.UnsignedBigInt
+  criadoEm              DateTime @default(now()) @map("criado_em") @db.DateTime(3)
+
+  aluno               Usuario   @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  planoItem           PlanoItem @relation(fields: [planoItemId], references: [id])
+  exercicioOriginal   Exercicio @relation("SubstituicaoOriginal", fields: [exercicioOriginalId], references: [id])
+  exercicioSubstituto Exercicio @relation("SubstituicaoSubstituto", fields: [exercicioSubstitutoId], references: [id])
+
+  @@index([alunoId, data])
+  @@map("substituicoes_exercicio")
+}
+
+/// Relato de dor ou lesão (UC-16). Alerta vai ao personal por e-mail (sem o texto)
+/// e na faixa de alerta do painel. Não altera o treino sozinho (RN-16.2).
+model RelatoDor {
+  id                 BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  /// Gerado pelo cliente: reenvio seguro (E-16.1).
+  uuid               Bytes        @unique @db.Binary(16)
+  alunoId            BigInt       @map("aluno_id") @db.UnsignedBigInt
+  /// Personal vinculado NO MOMENTO do relato (RN-16.1). Personais seguintes acessam pelo histórico (RN-16.3).
+  personalId         BigInt       @map("personal_id") @db.UnsignedBigInt
+  data               DateTime     @db.Date
+  /// Nulo = "Treino todo" (tela 06).
+  exercicioId        BigInt?      @map("exercicio_id") @db.UnsignedBigInt
+  /// [SAÚDE] 0 a 10 (CHECK em constraints.sql).
+  intensidade        Int          @db.UnsignedTinyInt
+  /// [SAÚDE] Opcional. Nunca vai em e-mail, log ou evento.
+  descricao          String?      @db.VarChar(500)
+  criadoEm           DateTime     @default(now()) @map("criado_em") @db.DateTime(3)
+  /// RN-16.2: criadoEm + 5 horas. Gravado para o painel calcular atrasos.
+  prazoRespostaEm    DateTime     @map("prazo_resposta_em") @db.DateTime(3)
+  status             StatusRelato @default(ABERTO)
+  atendidoEm         DateTime?    @map("atendido_em") @db.DateTime(3)
+  /// Treino novo que atendeu o relato, se esse for o critério (V-DM-13).
+  planoAtendimentoId BigInt?      @map("plano_atendimento_id") @db.UnsignedBigInt
+
+  aluno            Usuario      @relation("RelatoAluno", fields: [alunoId], references: [id], onDelete: Cascade)
+  personal         Personal     @relation("RelatoPersonal", fields: [personalId], references: [usuarioId])
+  exercicio        Exercicio?   @relation(fields: [exercicioId], references: [id])
+  planoAtendimento PlanoTreino? @relation("RelatoAtendimento", fields: [planoAtendimentoId], references: [id], onDelete: SetNull)
+
+  @@index([personalId, status, criadoEm])
+  @@index([alunoId, data])
+  @@map("relatos_dor")
+}
+
+// =============================================================================
+// INFRAESTRUTURA
+// =============================================================================
+
+/// Sessão de treino do aluno em um dia (UC-12, RN-12.8 a RN-12.10). Uma por aluno por dia.
+/// Fim = todas as séries do dia marcadas (RN-12.9). Duração real para comparar com a estimada.
+model SessaoTreino {
+  id             BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  alunoId        BigInt    @map("aluno_id") @db.UnsignedBigInt
+  data           DateTime  @db.Date
+  /// RN-12.8: momento em que o aluno tocou em "Iniciar treino".
+  iniciadoEm     DateTime  @map("iniciado_em") @db.DateTime(3)
+  /// RN-12.9: nulo = em andamento.
+  concluidoEm    DateTime? @map("concluido_em") @db.DateTime(3)
+  /// [DERIVADO] gravado no fechamento (RN-12.10).
+  duracaoRealMin Int?      @map("duracao_real_min") @db.UnsignedSmallInt
+
+  aluno Usuario @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+
+  @@unique([alunoId, data])
+  @@map("sessoes_treino")
+}
+
+/// Resumo semanal de aderência (tela 07 e 08). Domingo da semana como chave (RN-10.5).
+model AderenciaSemanal {
+  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  alunoId      BigInt   @map("aluno_id") @db.UnsignedBigInt
+  semanaInicio DateTime @map("semana_inicio") @db.Date
+  /// Dias com treino publicado na semana.
+  planejadas   Int      @db.UnsignedSmallInt
+  /// Dias com sessão concluída.
+  concluidas   Int      @db.UnsignedSmallInt
+  atualizadoEm DateTime @updatedAt @map("atualizado_em") @db.DateTime(3)
+
+  aluno Usuario @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+
+  @@unique([alunoId, semanaInicio])
+  @@map("aderencias_semanais")
+}
+
+/// Padrão outbox (architecture §8). Gravado na mesma transação do caso de uso.
+/// Payload: somente IDs e dados mínimos, nunca texto de relato ou questionário.
+model OutboxEvento {
+  id           BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid         Bytes     @unique @db.Binary(16)
+  /// Ex.: "RelatoDorRegistrado".
+  tipo         String    @db.VarChar(80)
+  agregadoTipo String    @map("agregado_tipo") @db.VarChar(60)
+  agregadoId   BigInt    @map("agregado_id") @db.UnsignedBigInt
+  payload      Json
+  criadoEm     DateTime  @default(now()) @map("criado_em") @db.DateTime(3)
+  /// Nulo = pendente.
+  processadoEm DateTime? @map("processado_em") @db.DateTime(3)
+  tentativas   Int       @default(0) @db.UnsignedSmallInt
+  /// Sem dados pessoais.
+  ultimoErro   String?   @map("ultimo_erro") @db.VarChar(500)
+
+  @@index([processadoEm, criadoEm])
+  @@map("outbox_eventos")
+}
+
+/// Deduplicação de e-mails. Chave ex.: "prazo-vencido:treino:{uuid}" (RN-10.9).
+model AvisoEnviado {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  chave     String   @unique @db.VarChar(120)
+  enviadoEm DateTime @default(now()) @map("enviado_em") @db.DateTime(3)
+
+  @@map("avisos_enviados")
+}

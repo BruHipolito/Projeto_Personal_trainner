@@ -1,0 +1,17 @@
+# dependências e builds
+node_modules/
+dist/
+build/
+coverage/
+
+# segredos e variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# configurações locais do Claude Code
+.claude/settings.local.json
+
+# arquivos do sistema
+.DS_Store
+Thumbs.db

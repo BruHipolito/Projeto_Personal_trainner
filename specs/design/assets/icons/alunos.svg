@@ -1,0 +1,12 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/alunos">
+<g id="rear-student">
+<path id="Vector" d="M39 12C39 15.3137 36.3137 18 33 18C29.6863 18 27 15.3137 27 12C27 8.68629 29.6863 6 33 6C36.3137 6 39 8.68629 39 12Z" stroke-width="4" stroke="currentColor"/>
+<path id="Vector_2" d="M30 24C37 22 44 27 44 34V38H37" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+<g id="front-student">
+<path id="Vector_3" d="M24 15C24 18.866 20.866 22 17 22C13.134 22 10 18.866 10 15C10 11.134 13.134 8 17 8C20.866 8 24 11.134 24 15Z" stroke-width="4" stroke="currentColor"/>
+<path id="Vector_4" d="M4 42V36C4 29 10 26 17 26C24 26 30 29 30 36V42H4Z" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+</g>
+</svg>

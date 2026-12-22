@@ -1,0 +1,14 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/timer">
+<g id="stopwatch-controls">
+<path id="Vector" d="M19 4H29M24 4V12" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Vector_2" d="M35 17L39 13M37 11L41 15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+<g id="stopwatch-body">
+<path id="Vector_3" d="M39 29C39 37.2843 32.2843 44 24 44C15.7157 44 9 37.2843 9 29C9 20.7157 15.7157 14 24 14C32.2843 14 39 20.7157 39 29Z" stroke-width="4" stroke="currentColor"/>
+</g>
+<g id="lightning-hand">
+<path id="Vector_4" d="M26 20L19 30H24L22 38L30 27H25L26 20Z" fill="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+</g>
+</svg>

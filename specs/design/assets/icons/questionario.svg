@@ -1,0 +1,15 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/questionario">
+<g id="clipboard">
+<path id="Vector" d="M17 8H11C8.8 8 7 9.8 7 12V40C7 42.2 8.8 44 11 44H37C39.2 44 41 42.2 41 40V12C41 9.8 39.2 8 37 8H31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Vector_2" d="M20 4H28C29.6569 4 31 5.34315 31 7V9C31 10.6569 29.6569 12 28 12H20C18.3431 12 17 10.6569 17 9V7C17 5.34315 18.3431 4 20 4Z" stroke-width="4" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+<g id="heart-pulse">
+<path id="Vector_3" d="M24 29C20 26.5 13 22.5 13 18.5C13 14.5 19.5 13.5 24 18C28.5 13.5 35 14.5 35 18.5C35 22.5 28 26.5 24 29Z" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Vector_4" d="M14 22H20L22 19L25 25L27 22H34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+<g id="checklist">
+<path id="Vector_5" d="M14 33L16 35L19 32M25 34H34M14 39L16 41L19 38M25 40H34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,12 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/calendario">
+<g id="calendar">
+<path id="Vector" d="M10 8H38C40.2091 8 42 9.79086 42 12V38C42 40.2091 40.2091 42 38 42H10C7.79086 42 6 40.2091 6 38V12C6 9.79086 7.79086 8 10 8Z" stroke-width="4" stroke="currentColor"/>
+<path id="Vector_2" d="M15 5V12M33 5V12" stroke-width="4" stroke-linecap="round" stroke="currentColor"/>
+<path id="Vector_3" d="M7 18H41M7 26H41M18 18V26M30 18V26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+<g id="dumbbell">
+<path id="Vector_4" d="M14 34H34M18 31V37M30 31V37M14 33V35M34 33V35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+</g>
+</g>
+</svg>
