@@ -127,9 +127,10 @@ Uma fase está pronta quando **todos** os itens abaixo são verdadeiros:
 **Front (`web/`)**
 - [x] Vite + React + TypeScript em modo estrito.
 - [x] `tokens.css` e fontes importados. Teste que falha se houver cor literal fora de tokens.
-- [x] Roteamento e cliente HTTP único (`architecture.md` §12). [ ] TanStack Query: provedor configurado, mas nenhuma consulta usada ainda.
-- [x] Componentes base existem: Botão, Campo, Chip, Segmento, Checkbox, Toggle, Pílula de status, Toast, Modal, Bottom sheet. [ ] Estados de §1.4 testados em todos (não verificado).
-- [ ] Ícones da pasta `assets/icons/` e logo em `assets/logo/` (não verificado).
+- [x] Roteamento e cliente HTTP único (`architecture.md` §12).
+- [x] TanStack Query: provedor e hook `useSaudeApi` (consulta `/saude`, com teste). Nenhuma tela o usa ainda.
+- [x] Componentes base: Botão, Campo, Chip, Segmento, Checkbox, Toggle, Pílula de status, Toast, Modal, Bottom sheet. Estados de §1.4 testados (hover, foco, pressionado, desabilitado, carregando, erro). Hover e pressionado de chip, segmento e toggle seguem a regra do botão, porque o HANDOFF não os descreve.
+- [x] Ícones da pasta `assets/icons/` (9 ícones) e logo em `assets/logo/` usados no catálogo.
 - [x] Página de catálogo de componentes existe. [ ] Aprovação visual contra o Figma pendente.
 
 **CI (`.github/workflows/`)**

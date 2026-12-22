@@ -271,3 +271,12 @@ textarea.campo__caixa { padding: var(--space-4); field-sizing: content; resize: 
 .catalogo__icones { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-4); }
 .catalogo__icones li { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-size: 13px; color: var(--text-muted); }
 .pagina-provisoria { max-width: 640px; margin: 0 auto; padding: var(--space-10) var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* Estados de interação (HANDOFF §3): hover escurece 6%, pressionado escala 0,98.
+   Chip, segmento e toggle seguem a regra do botão (não desenhada no HANDOFF). */
+.chip:hover,
+.segmento__item:hover,
+.toggle:hover { filter: brightness(0.94); }
+.chip:active,
+.segmento__item:active,
+.toggle:active { transform: scale(0.98); }
