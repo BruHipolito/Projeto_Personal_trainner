@@ -69,9 +69,12 @@ jobs:
       - run: npm ci
       - name: Aplicar migrations
         run: npx prisma migrate deploy
-      - name: Diagnóstico da falha de FK (só roda se a migração falhar)
+      - name: Diagnóstico da falha da migração (só roda se a migração falhar)
         if: failure()
-        run: mysql -h127.0.0.1 -uroot -proot -e "SHOW ENGINE INNODB STATUS\G" | sed -n '/LATEST FOREIGN KEY ERROR/,/^-----/p'
+        continue-on-error: true
+        run: |
+          mysql -h127.0.0.1 -uroot -proot -e "DROP DATABASE IF EXISTS elofit_diag; CREATE DATABASE elofit_diag" 2>/dev/null
+          mysql -h127.0.0.1 -uroot -proot elofit_diag < prisma/migrations/20261222000000_inicial/migration.sql
       - name: Criar banco sombra (separado do banco de teste)
         run: mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS elofit_sombra"
       - name: Verificar drift entre migrations e schema
