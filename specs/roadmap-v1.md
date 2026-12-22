@@ -116,24 +116,27 @@ Uma fase está pronta quando **todos** os itens abaixo são verdadeiros:
 **Objetivo:** projetos vazios que compilam, testam e publicam, com as regras de arquitetura já verificadas.
 
 **Back (`api/`)**
-- Estrutura de pastas de `architecture.md` §4.2.
-- Configuração validada com Zod (`configuracao/env.ts`): falha ao iniciar se faltar variável.
-- Express com `helmet`, CORS restrito à origem do front, `requestId`, logger Pino com redação de dados sensíveis.
-- Tratamento de erro em Problem Details (RFC 9457) com `code` estável.
-- Prisma com MySQL 8 em Docker. Migração inicial vazia.
-- `eslint-plugin-boundaries` configurado. Violação quebra o build.
-- Rotas `/saude` e `/saude/pronto`.
+- [x] Estrutura de pastas de `architecture.md` §4.2.
+- [x] Configuração validada com Zod (`configuracao/env.ts`): falha ao iniciar se faltar variável.
+- [x] Express com `helmet`, CORS restrito à origem do front, `requestId`, logger Pino com redação de dados sensíveis.
+- [x] Tratamento de erro em Problem Details (RFC 9457) com `code` estável.
+- [x] Prisma com MySQL 8. Migração inicial criada, com o schema completo (não vazia). Docker não está disponível localmente; a migração é verificada só no CI.
+- [x] `eslint-plugin-boundaries` configurado. Violação quebra o build.
+- [x] Rotas `/saude` e `/saude/pronto`.
 
 **Front (`web/`)**
-- Vite + React + TypeScript em modo estrito.
-- `tokens.css` e fontes importados. Teste que falha se houver cor literal fora de tokens.
-- Roteamento, cliente HTTP único (`architecture.md` §12), TanStack Query.
-- Componentes base com os estados de §1.4: Botão, Campo, Chip, Segmento, Checkbox, Toggle, Pílula de status, Toast, Modal, Bottom sheet.
-- Ícones da pasta `assets/icons/` e logo em `assets/logo/`.
-- Storybook ou página de catálogo de componentes, para comparar com o Figma página `🧩 Ícones & Imagens`.
+- [x] Vite + React + TypeScript em modo estrito.
+- [x] `tokens.css` e fontes importados. Teste que falha se houver cor literal fora de tokens.
+- [x] Roteamento e cliente HTTP único (`architecture.md` §12). [ ] TanStack Query: provedor configurado, mas nenhuma consulta usada ainda.
+- [x] Componentes base existem: Botão, Campo, Chip, Segmento, Checkbox, Toggle, Pílula de status, Toast, Modal, Bottom sheet. [ ] Estados de §1.4 testados em todos (não verificado).
+- [ ] Ícones da pasta `assets/icons/` e logo em `assets/logo/` (não verificado).
+- [x] Página de catálogo de componentes existe. [ ] Aprovação visual contra o Figma pendente.
 
 **CI (`.github/workflows/`)**
-- lint → testes unitários → testes de integração (MySQL em container) → testes de permissão → comparação visual → build.
+- [x] lint → typecheck → testes unitários → build (`api` e `web`).
+- [x] Testes de integração com MySQL em serviço (passo adicionado; nunca executado no GitHub).
+- [ ] Testes de permissão: não existe `api/test/permissoes/`.
+- [ ] Comparação visual: não existe.
 
 **Pré-requisito de design:** nenhum.
 
@@ -148,25 +151,27 @@ Uma fase está pronta quando **todos** os itens abaixo são verdadeiros:
 **Casos de uso:** UC-01, UC-02, UC-02-A, UC-03, UC-13, UC-14, UC-17 (trocar senha e e-mail).
 
 **Back**
-- `Usuario`, `Sessao`, `Email`, `SenhaPlana` (política RN-02.2), `HashSenha` (bcrypt, custo 12).
-- Cadastro de personal e de aluno (sem código ainda: o código de aluno entra na Fase 2).
-- Confirmação de e-mail com token de uso único, hash SHA-256, validade de 24 h.
-- Login com bloqueio após 10 falhas (RN-03.1, 15 min) e resposta uniforme (RN-03.3).
-- JWT de 10 min, refresh rotativo com detecção de reuso, `sid` conferido no banco (`architecture.md` §5.6).
-- Logout, troca de senha que revoga todas as sessões, recuperação de senha (30 min).
-- Limites por IP (`architecture.md` §5.5).
-- Login com Google (`/auth/google`) e regra RN-02.6 (senha antes de vincular Google).
-- Tabelas: `usuarios`, `tokens_acao`, `sessoes`, `refresh_tokens`, `termos_aceites`.
-- Testes de segurança: reuso de refresh, bloqueio, enumeração de contas.
+- [x] `Usuario`, `Sessao`, `Email`, `SenhaPlana` (política RN-02.2), `HashSenha` (bcrypt, custo 12).
+- [x] Cadastro de personal e de aluno (sem código ainda: o código de aluno entra na Fase 2).
+- [x] Confirmação de e-mail com token de uso único, hash SHA-256, validade de 24 h.
+- [x] Login com bloqueio após 10 falhas (RN-03.1, 15 min) e resposta uniforme (RN-03.3).
+- [x] JWT de 10 min, refresh rotativo com detecção de reuso, `sid` conferido no banco (`architecture.md` §5.6).
+- [x] Logout, troca de senha que revoga todas as sessões, recuperação de senha (30 min).
+- [x] Limites por IP (`architecture.md` §5.5).
+- [x] Login com Google (`/auth/google`) e regra RN-02.6 (senha antes de vincular Google).
+- [x] Tabelas: `usuarios`, `tokens_acao`, `sessoes`, `refresh_tokens`, `termos_aceites`.
+- [x] Testes de segurança: reuso de refresh, bloqueio, enumeração de contas.
 
-**Web**
-- UC-01: tela 01 de boas-vindas (aluno, mobile). Tela de escolha de perfil.
-- Cadastro do aluno sem código: tela 02, sem o campo de código e com a checkbox de termos.
-- Login de aluno e de personal.
-- Cadastro de personal.
-- Telas de confirmação de e-mail e de recuperação de senha.
-- Tela de primeiro acesso do personal: **painel vazio com a mensagem para compartilhar o código** (`use-cases.md` UC-02 passo 6).
-- "Meu perfil": trocar senha e trocar e-mail.
+**Web** (telas sem desenho no Figma são provisórias até aprovação)
+- [x] UC-01: tela 01 de boas-vindas (aluno, mobile). [x] Tela de escolha de perfil.
+- [x] Cadastro do aluno sem código: tela 02, sem o campo de código e com a checkbox de termos.
+- [x] Login de aluno e de personal (provisório).
+- [x] Cadastro de personal (provisório).
+- [x] Telas de confirmação de e-mail e de recuperação de senha (provisórias).
+- [x] Tela de primeiro acesso do personal: **painel vazio com a mensagem para compartilhar o código** (`use-cases.md` UC-02 passo 6) (provisória; o código em si é da Fase 2).
+- [x] "Meu perfil": trocar senha e trocar e-mail (provisório).
+- [ ] Testes de web das telas novas (guarda de rota, mapeamento de erros do login).
+- [ ] Campo de confirmação de senha: decisão pendente.
 
 **Pré-requisito de design (Figma antes de codificar):**
 - Login do aluno e do personal.
