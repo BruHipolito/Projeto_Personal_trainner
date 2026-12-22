@@ -34,6 +34,8 @@ jobs:
         run: npm run typecheck
       - name: Testes
         run: npm test
+      - name: Testes de permissão
+        run: npm run test:permissoes
       - name: Build
         run: npm run build
 

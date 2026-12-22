@@ -135,8 +135,8 @@ Uma fase está pronta quando **todos** os itens abaixo são verdadeiros:
 **CI (`.github/workflows/`)**
 - [x] lint → typecheck → testes unitários → build (`api` e `web`).
 - [x] Testes de integração com MySQL em serviço (passo adicionado; nunca executado no GitHub).
-- [ ] Testes de permissão: não existe `api/test/permissoes/`.
-- [ ] Comparação visual: não existe.
+- [x] Testes de permissão: pasta `api/test/permissoes/` e passo no CI criados. Ainda sem linhas da matriz (começam na Fase 1).
+- [ ] Comparação visual: movida para a Fase 1 (ver abaixo).
 
 **Pré-requisito de design:** nenhum.
 
@@ -171,6 +171,7 @@ Uma fase está pronta quando **todos** os itens abaixo são verdadeiros:
 - [x] Tela de primeiro acesso do personal: **painel vazio com a mensagem para compartilhar o código** (`use-cases.md` UC-02 passo 6) (provisória; o código em si é da Fase 2).
 - [x] "Meu perfil": trocar senha e trocar e-mail (provisório).
 - [ ] Testes de web das telas novas (guarda de rota, mapeamento de erros do login).
+- [ ] CI: comparação visual das telas (movida da Fase 0). Capturas de referência do Figma e Playwright.
 - [ ] Campo de confirmação de senha: decisão pendente.
 
 **Pré-requisito de design (Figma antes de codificar):**

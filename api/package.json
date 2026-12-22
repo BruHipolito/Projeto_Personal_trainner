@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "test:watch": "vitest",
     "prisma:generate": "prisma generate",
-    "test:integracao": "vitest run --config vitest.integracao.config.ts"
+    "test:integracao": "vitest run --config vitest.integracao.config.ts",
+    "test:permissoes": "vitest run test/permissoes --passWithNoTests"
   },
   "keywords": [],
   "author": "",
