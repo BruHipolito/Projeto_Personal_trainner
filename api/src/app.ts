@@ -4,9 +4,11 @@ import cors from "cors";
 import { randomUUID } from "node:crypto";
 import { pinoHttp } from "pino-http";
 import type { Logger } from "pino";
+import type { Router } from "express";
 import { criarCabecalhosPadrao } from "./compartilhado/interface/http/middlewares/cabecalhos.js";
 import { criarManipuladorDeErros, criarManipuladorNaoEncontrado } from "./compartilhado/interface/http/erros/manipuladorDeErros.js";
 import { criarRotasSaude, type VerificarBanco } from "./compartilhado/interface/http/rotasSaude.js";
+import { VERSAO_API_PREFIXO } from "./configuracao/constantes.js";
 
 /**
  * Fábrica da aplicação Express (architecture §4.2: app.ts sem listen, testável).
@@ -18,6 +20,8 @@ export type OpcoesApp = {
   versaoApi: string;
   logger: Logger;
   verificarBanco: VerificarBanco;
+  /** Rotas de negócio, montadas em /api/v1 (architecture §8). */
+  rotasApi?: Router;
 };
 
 const CABECALHO_REQUEST_ID = "x-request-id";
@@ -68,6 +72,8 @@ export function criarApp(opcoes: OpcoesApp): Express {
   app.use(express.json({ limit: "100kb" }));
 
   app.use(criarRotasSaude(opcoes.verificarBanco));
+
+  if (opcoes.rotasApi) app.use(VERSAO_API_PREFIXO, opcoes.rotasApi);
 
   app.use(criarManipuladorNaoEncontrado());
   app.use(criarManipuladorDeErros(opcoes.logger));

@@ -31,8 +31,16 @@ export default tseslint.config(
         { type: INTERFACE, pattern: "src/compartilhado/interface/**" },
         { type: CONFIG, pattern: "src/configuracao/**" },
         { type: "composicao", pattern: "src/composicao/**" },
+        { type: "identidade-dominio", pattern: "src/contextos/identidade/dominio/**" },
+        { type: "identidade-aplicacao", pattern: "src/contextos/identidade/aplicacao/**" },
+        { type: "identidade-infra", pattern: "src/contextos/identidade/infraestrutura/**" },
+        { type: "identidade-interface", pattern: "src/contextos/identidade/interface/**" },
       ],
-      "boundaries/files": [{ pattern: "src/*.ts", category: "raiz" }],
+      "boundaries/files": [
+        { pattern: "src/*.ts", category: "raiz" },
+        // API pública do contexto identidade (architecture §4.2): único arquivo importável de fora.
+        { pattern: "src/contextos/identidade/index.ts", category: "identidade-publico" },
+      ],
     },
     rules: {
       "boundaries/dependencies": [
@@ -65,8 +73,28 @@ export default tseslint.config(
               from: { element: { type: "composicao" } },
               allow: [
                 { to: { element: { types: ["*"] } } },
-                { to: { file: { categories: ["raiz"] } } },
+                { to: { file: { categories: ["raiz", "identidade-publico"] } } },
               ],
+            },
+            {
+              from: { element: { type: "identidade-dominio" } },
+              allow: { to: { element: { types: [DOMINIO, "identidade-dominio", CONFIG] } } },
+            },
+            {
+              from: { element: { type: "identidade-aplicacao" } },
+              allow: { to: { element: { types: [DOMINIO, APLICACAO, "identidade-dominio", "identidade-aplicacao", CONFIG] } } },
+            },
+            {
+              from: { element: { type: "identidade-infra" } },
+              allow: { to: { element: { types: [DOMINIO, APLICACAO, INFRA, "identidade-dominio", "identidade-aplicacao", "identidade-infra", CONFIG] } } },
+            },
+            {
+              from: { element: { type: "identidade-interface" } },
+              allow: { to: { element: { types: [DOMINIO, APLICACAO, INTERFACE, "identidade-dominio", "identidade-aplicacao", "identidade-interface", CONFIG] } } },
+            },
+            {
+              from: { file: { categories: ["identidade-publico"] } },
+              allow: { to: { element: { types: ["identidade-dominio", "identidade-aplicacao", "identidade-infra", "identidade-interface", CONFIG] } } },
             },
             {
               from: { file: { categories: ["raiz"] } },

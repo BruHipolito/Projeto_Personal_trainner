@@ -35,3 +35,9 @@ export const LIMITE_MAXIMO_PAGINA = 100;
 
 /** Versão da API, enviada no cabeçalho X-Versao-Api (architecture §10.4). */
 export const VERSAO_API_PREFIXO = "/api/v1";
+
+/** Limite de reenvios de confirmação de e-mail por hora (E-02A.2). */
+export const LIMITE_REENVIOS_POR_HORA = 5;
+
+/** Versão atual dos Termos de Uso e da Política de Privacidade aceitos no cadastro (RN-02.7). */
+export const VERSAO_TERMOS = "2026-01";
