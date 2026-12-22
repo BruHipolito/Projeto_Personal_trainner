@@ -9,6 +9,9 @@ import { PilulaStatus, type StatusPilula } from "../componentes/base/PilulaStatu
 import { Modal } from "../componentes/base/Modal";
 import { BottomSheet } from "../componentes/base/BottomSheet";
 import { useToast } from "../componentes/base/Toast";
+import { Icone } from "../componentes/base/Icone";
+import { CampoCodigo } from "../componentes/base/CampoCodigo";
+import { DiaSemana } from "../componentes/base/DiaSemana";
 import iconeAlunos from "../../../specs/design/assets/icons/alunos.svg?url";
 import iconeCalendario from "../../../specs/design/assets/icons/calendario.svg?url";
 import iconeCodigo from "../../../specs/design/assets/icons/codigo.svg?url";
@@ -47,6 +50,8 @@ export function Catalogo() {
   const [dias, setDias] = useState<(typeof DIAS)[number]["valor"]>("4");
   const [ligado, setLigado] = useState(true);
   const [marcado, setMarcado] = useState(false);
+  const [codigo, setCodigo] = useState("");
+  const [diaMarcado, setDiaMarcado] = useState(true);
   const toast = useToast();
 
   return (
@@ -75,6 +80,7 @@ export function Catalogo() {
         <h2 id="sec-campos">Campos</h2>
         <Campo rotulo="Nome" ajuda="Como você quer ser chamado" />
         <Campo rotulo="Código do personal" placeholder="XXXX-XXXX" erro="Código inválido" />
+        <CampoCodigo rotulo="Código de vínculo" valor={codigo} onMudar={setCodigo} />
         <Campo rotulo="Observação" multilinha placeholder="Escreva aqui" />
       </section>
 
@@ -86,7 +92,8 @@ export function Catalogo() {
         </div>
         <Segmento rotulo="Dias por semana" opcoes={DIAS} valor={dias} onMudar={setDias} />
         <div className="catalogo__linha">
-          <Checkbox rotulo="Aceito receber lembretes" checked={marcado} onChange={(e) => setMarcado(e.target.checked)} />
+          <DiaSemana rotulo="Ter" marcado={diaMarcado} onAlternar={setDiaMarcado} />
+        <Checkbox rotulo="Aceito receber lembretes" checked={marcado} onChange={(e) => setMarcado(e.target.checked)} />
           <Toggle rotulo="Mostrar substituições" ligado={ligado} onAlternar={setLigado} />
         </div>
       </section>
@@ -113,7 +120,7 @@ export function Catalogo() {
         <ul className="catalogo__icones">
           {ICONES.map(([nome, src]) => (
             <li key={nome}>
-              <img src={src} alt="" width={24} height={24} />
+              <Icone src={src} />
               <span>{nome}</span>
             </li>
           ))}

@@ -61,7 +61,7 @@
 .campo--erro .campo__caixa { border-color: var(--color-alert); }
 .campo__erro { font-size: 12px; color: var(--color-alert); }
 .campo__ajuda { font-size: 12px; color: var(--text-muted); }
-textarea.campo__caixa { min-height: 96px; padding: var(--space-4); resize: vertical; }
+textarea.campo__caixa { padding: var(--space-4); field-sizing: content; resize: none; }
 
 /* ---------- Chip ---------- */
 .chip {
@@ -169,7 +169,6 @@ textarea.campo__caixa { min-height: 96px; padding: var(--space-4); resize: verti
   background: var(--color-navy);
   color: var(--text-on-dark);
   font-size: 14px;
-  box-shadow: 0 8px 24px var(--tint-navy-72);
   animation: entrada 200ms ease-out;
 }
 .toast--erro { background: var(--color-alert); color: var(--color-navy); }
@@ -201,13 +200,65 @@ textarea.campo__caixa { min-height: 96px; padding: var(--space-4); resize: verti
 .painel__titulo { font-size: 20px; }
 .painel__acoes { display: flex; flex-direction: column; gap: var(--space-3); }
 .sobreposicao--folha { align-items: flex-end; padding: 0; }
-.sobreposicao--folha .painel { max-width: none; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; }
+.sobreposicao--folha .painel { max-width: none; border-radius: var(--radius-3xl) var(--radius-3xl) 0 0; animation: subirFolha 250ms ease-out; }
 @keyframes surgir { from { opacity: 0; } to { opacity: 1; } }
+@keyframes subirFolha { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes subir { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* ---------- Ícone (SVG currentColor via máscara, herda a cor do token) ---------- */
+.icone {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: var(--icone) center / contain no-repeat;
+  -webkit-mask: var(--icone) center / contain no-repeat;
+}
+
+/* ---------- Campo de código (HANDOFF §3) ---------- */
+.campo-codigo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--field-height);
+  padding: 0 var(--space-4);
+  background: var(--bg-dark);
+  border-radius: var(--radius-md);
+}
+.campo-codigo .icone { color: var(--action-primary-bg); }
+.campo-codigo__caixa {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-on-dark);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-align: left;
+}
+.campo-codigo__caixa::placeholder { color: var(--text-on-dark-muted); }
+.campo-codigo__caixa:focus { outline: none; }
+.campo-codigo:focus-within { outline: 2px solid var(--color-navy); outline-offset: 2px; }
+
+/* ---------- Dia da semana (desktop, HANDOFF §3) ---------- */
+.dia-semana {
+  width: 52px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+.dia-semana--marcado { background: var(--color-navy); color: var(--action-primary-bg); }
 
 /* ---------- Catálogo (página de conferência, não é tela do produto) ---------- */
 .catalogo { max-width: 960px; margin: 0 auto; padding: var(--space-8) var(--space-5); display: flex; flex-direction: column; gap: var(--space-8); }
