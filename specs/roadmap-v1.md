@@ -4,6 +4,16 @@
 > Fontes: [use-cases.md](use-cases.md) (regras e casos de uso), [data-modeling.md](data-modeling.md) (banco), [architecture.md](architecture.md) (arquitetura e ordem de implementação) e [design/HANDOFF.md](design/HANDOFF.md) (telas e comportamento visual).
 > Status: **proposta para validação.**
 
+## Quadro de status
+
+Atualizado em 2026-12-22. "Pronto" só vale quando o critério da fase (§3) é verificado. Código escrito sem essa verificação aparece como "parcial" ou "implementado".
+
+| Fase | Situação | Feito | Falta para "pronto" |
+|---|---|---|---|
+| 0 · Fundação | Implementada, não fechada | API e web base (`7672eb7`…`492d075`); marco em `6034ce1` | CI verde no GitHub (nunca executado); aprovação visual do catálogo contra o Figma |
+| 1 · Identidade e entrada | Parcial | Back-end completo: cadastro, confirmação, login, refresh, logout, troca e recuperação de senha, limites, Google, tabelas e testes de segurança. Web: telas 01 e 02, login, cadastro do personal, confirmações, recuperação, painel do personal e "Meu perfil" (commits `f8d5371`, `68bc946`, `6a653bc`) | Fluxo de ponta a ponta nos dois perfis não verificado (sem MySQL local; CI não executado); matriz de permissões da fase não existe; seis telas sem desenho no Figma (provisórias); testes de web das telas novas; campo de confirmação de senha (decisão pendente) |
+| 2 a 10 | Não iniciadas | — | — |
+
 ---
 
 ## 0. Estrutura e stack
