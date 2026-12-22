@@ -28,7 +28,7 @@ ALTER TABLE planos_dias
 ALTER TABLE medicoes
   ADD CONSTRAINT ck_medicao_valor CHECK (
     (tipo = 'PESO' AND valor BETWEEN 20.0 AND 300.0) OR
-    (tipo <> 'PESO' AND valor BETWEEN 20.0 AND 200.0)
+    (tipo <> 'PESO' AND valor BETWEEN 20.0 AND 250.0)
   );
 
 -- plano_itens (RN-10.2)
