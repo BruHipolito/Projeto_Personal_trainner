@@ -101,8 +101,10 @@ CREATE TABLE `codigos_vinculo` (
     `codigo` CHAR(8) NOT NULL,
     `criado_em` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `revogado_em` DATETIME(3) NULL,
+    `ativo_personal_id` BIGINT UNSIGNED GENERATED ALWAYS AS (IF(`revogado_em` IS NULL, `personal_id`, NULL)) STORED,
 
     UNIQUE INDEX `codigos_vinculo_codigo_key`(`codigo`),
+    UNIQUE INDEX `ux_codigo_ativo`(`ativo_personal_id`),
     INDEX `codigos_vinculo_personal_id_idx`(`personal_id`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -117,8 +119,10 @@ CREATE TABLE `vinculos` (
     `iniciado_em` DATETIME(3) NOT NULL,
     `encerrado_em` DATETIME(3) NULL,
     `motivo_encerramento` ENUM('DESVINCULADO_PELO_PERSONAL', 'TROCA_DE_PERSONAL', 'CONTA_EXCLUIDA') NULL,
+    `ativo_aluno_id` BIGINT UNSIGNED GENERATED ALWAYS AS (IF(`encerrado_em` IS NULL, `aluno_id`, NULL)) STORED,
 
     UNIQUE INDEX `vinculos_uuid_key`(`uuid`),
+    UNIQUE INDEX `ux_vinculo_ativo`(`ativo_aluno_id`),
     INDEX `vinculos_personal_id_encerrado_em_idx`(`personal_id`, `encerrado_em`),
     INDEX `vinculos_aluno_id_encerrado_em_idx`(`aluno_id`, `encerrado_em`),
     PRIMARY KEY (`id`)
@@ -199,7 +203,9 @@ CREATE TABLE `consentimentos` (
     `versao_texto` VARCHAR(20) NOT NULL,
     `concedido_em` DATETIME(3) NOT NULL,
     `revogado_em` DATETIME(3) NULL,
+    `vigente_aluno_id` BIGINT UNSIGNED GENERATED ALWAYS AS (IF(`revogado_em` IS NULL, `aluno_id`, NULL)) STORED,
 
+    UNIQUE INDEX `ux_consentimento_vigente`(`vigente_aluno_id`),
     INDEX `consentimentos_aluno_id_idx`(`aluno_id`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -640,20 +646,7 @@ ALTER TABLE relatos_dor
 -- (MySQL não tem índice único com WHERE; NULL não conflita em índice UNIQUE.)
 -- -----------------------------------------------------------------------------
 
--- Um código ativo por personal (RN-04.1, RN-04.5)
-ALTER TABLE codigos_vinculo
-  ADD COLUMN ativo_personal_id BIGINT UNSIGNED
-    GENERATED ALWAYS AS (IF(revogado_em IS NULL, personal_id, NULL)) STORED,
-  ADD UNIQUE KEY ux_codigo_ativo (ativo_personal_id);
-
--- Um vínculo ativo por aluno (RN-05.2)
-ALTER TABLE vinculos
-  ADD COLUMN ativo_aluno_id BIGINT UNSIGNED
-    GENERATED ALWAYS AS (IF(encerrado_em IS NULL, aluno_id, NULL)) STORED,
-  ADD UNIQUE KEY ux_vinculo_ativo (ativo_aluno_id);
-
--- Um consentimento vigente por aluno (RN-07.2, RN-08.2; tipo único desde a decisão de uma checkbox)
-ALTER TABLE consentimentos
-  ADD COLUMN vigente_aluno_id BIGINT UNSIGNED
-    GENERATED ALWAYS AS (IF(revogado_em IS NULL, aluno_id, NULL)) STORED,
-  ADD UNIQUE KEY ux_consentimento_vigente (vigente_aluno_id);
+-- Estas colunas geradas (codigos_vinculo.ativo_personal_id, vinculos.ativo_aluno_id,
+-- consentimentos.vigente_aluno_id) estão declaradas dentro de CREATE TABLE.
+-- Adicioná-las com ALTER TABLE depois das FKs exige reconstruir tabelas referenciadas
+-- e falha com ERROR 1215 (Cannot add foreign key constraint).
