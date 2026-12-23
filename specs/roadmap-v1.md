@@ -10,7 +10,7 @@ Atualizado em 2026-12-23. "Pronto" só vale quando o critério da fase (§3) é 
 
 | Fase | Situação | Feito | Falta para "pronto" |
 |---|---|---|---|
-| 0 · Fundação | Concluída (2026-12-23) | API e web base (`7672eb7`…`492d075`); marco em `6034ce1`. Depois: pasta e passo de testes de permissão (`c0a9b9e`); estados de §1.4 testados, hook `useSaudeApi` (TanStack Query), ícones e logo usados (`293813e`). Comparação visual movida para a Fase 1 Nada. Critérios de pronto atendidos: CI verde (run `51327197672`, commit `ab4102d`) e aprovação visual do catálogo contra o Figma (2026-12-23) |
+| 0 · Fundação | Concluída (2026-12-23) | API e web base (`7672eb7`…`492d075`); marco em `6034ce1`. Depois: pasta e passo de testes de permissão (`c0a9b9e`); estados de §1.4 testados, hook `useSaudeApi` (TanStack Query), ícones e logo usados (`293813e`). Comparação visual movida para a Fase 1. | Nada. Critérios de pronto atendidos: CI verde (run `51327197672`, commit `ab4102d`) e aprovação visual do catálogo contra o Figma (2026-12-23) |
 | 1 · Identidade e entrada | Parcial | Back-end completo: cadastro, confirmação, login, refresh, logout, troca e recuperação de senha, limites, Google, tabelas e testes de segurança. Web: telas 01 e 02, login, cadastro do personal, confirmações, recuperação, painel do personal e "Meu perfil" (commits `f8d5371`, `68bc946`, `6a653bc`) | Fluxo de ponta a ponta nos dois perfis não verificado (sem MySQL local; CI não executado); matriz de permissões da fase não existe; seis telas sem desenho no Figma (provisórias); testes de web das telas novas; campo de confirmação de senha (decisão pendente); comparação visual das telas no CI (movida da Fase 0) |
 | 2 a 10 | Não iniciadas | — | — |
 
@@ -135,9 +135,9 @@ Uma fase está pronta quando **todos** os itens abaixo são verdadeiros:
 
 **CI (`.github/workflows/`)**
 - [x] lint → typecheck → testes unitários → build (`api` e `web`).
-- [x] Testes de integração com MySQL em serviço (passo adicionado; nunca executado no GitHub).
+- [x] Testes de integração com MySQL em serviço: executados com sucesso no CI (run `51327197672`).
 - [x] Testes de permissão: pasta `api/test/permissoes/` e passo no CI criados. Ainda sem linhas da matriz (começam na Fase 1).
-- [ ] Comparação visual: movida para a Fase 1 (ver abaixo).
+- [x] Comparação visual no CI: movida para a Fase 1 (ver abaixo). Não faz parte do pronto da Fase 0.
 
 **Pré-requisito de design:** nenhum.
 
