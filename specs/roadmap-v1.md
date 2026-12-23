@@ -10,7 +10,7 @@ Atualizado em 2026-12-23. "Pronto" só vale quando o critério da fase (§3) é 
 
 | Fase | Situação | Feito | Falta para "pronto" |
 |---|---|---|---|
-| 0 · Fundação | Implementada, não fechada | API e web base (`7672eb7`…`492d075`); marco em `6034ce1`. Depois: pasta e passo de testes de permissão (`c0a9b9e`); estados de §1.4 testados, hook `useSaudeApi` (TanStack Query), ícones e logo usados (`293813e`). Comparação visual movida para a Fase 1 Pendente: aprovação visual do catálogo contra o Figma (única pendência). CI verde confirmado no run `51327197672` (commit `ab4102d`): web, API e migrations/drift passaram |
+| 0 · Fundação | Concluída (2026-12-23) | API e web base (`7672eb7`…`492d075`); marco em `6034ce1`. Depois: pasta e passo de testes de permissão (`c0a9b9e`); estados de §1.4 testados, hook `useSaudeApi` (TanStack Query), ícones e logo usados (`293813e`). Comparação visual movida para a Fase 1 Nada. Critérios de pronto atendidos: CI verde (run `51327197672`, commit `ab4102d`) e aprovação visual do catálogo contra o Figma (2026-12-23) |
 | 1 · Identidade e entrada | Parcial | Back-end completo: cadastro, confirmação, login, refresh, logout, troca e recuperação de senha, limites, Google, tabelas e testes de segurança. Web: telas 01 e 02, login, cadastro do personal, confirmações, recuperação, painel do personal e "Meu perfil" (commits `f8d5371`, `68bc946`, `6a653bc`) | Fluxo de ponta a ponta nos dois perfis não verificado (sem MySQL local; CI não executado); matriz de permissões da fase não existe; seis telas sem desenho no Figma (provisórias); testes de web das telas novas; campo de confirmação de senha (decisão pendente); comparação visual das telas no CI (movida da Fase 0) |
 | 2 a 10 | Não iniciadas | — | — |
 
@@ -131,7 +131,7 @@ Uma fase está pronta quando **todos** os itens abaixo são verdadeiros:
 - [x] TanStack Query: provedor e hook `useSaudeApi` (consulta `/saude`, com teste). Nenhuma tela o usa ainda.
 - [x] Componentes base: Botão, Campo, Chip, Segmento, Checkbox, Toggle, Pílula de status, Toast, Modal, Bottom sheet. Estados de §1.4 testados (hover, foco, pressionado, desabilitado, carregando, erro). Hover e pressionado de chip, segmento e toggle seguem a regra do botão, porque o HANDOFF não os descreve.
 - [x] Ícones da pasta `assets/icons/` (9 ícones) e logo em `assets/logo/` usados no catálogo.
-- [x] Página de catálogo de componentes existe. [ ] Aprovação visual contra o Figma pendente.
+- [x] Página de catálogo de componentes existe e foi aprovada visualmente contra o Figma pelo responsável (2026-12-23).
 
 **CI (`.github/workflows/`)**
 - [x] lint → typecheck → testes unitários → build (`api` e `web`).
