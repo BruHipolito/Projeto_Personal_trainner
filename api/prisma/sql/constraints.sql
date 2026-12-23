@@ -47,24 +47,8 @@ ALTER TABLE relatos_dor
   ADD CONSTRAINT ck_relato_intensidade CHECK (intensidade BETWEEN 0 AND 10);
 
 -- -----------------------------------------------------------------------------
--- Índices únicos parciais emulados com colunas geradas
--- (MySQL não tem índice único com WHERE; NULL não conflita em índice UNIQUE.)
--- -----------------------------------------------------------------------------
-
--- Um código ativo por personal (RN-04.1, RN-04.5)
-ALTER TABLE codigos_vinculo
-  ADD COLUMN ativo_personal_id BIGINT UNSIGNED
-    GENERATED ALWAYS AS (IF(revogado_em IS NULL, personal_id, NULL)) STORED,
-  ADD UNIQUE KEY ux_codigo_ativo (ativo_personal_id);
-
--- Um vínculo ativo por aluno (RN-05.2)
-ALTER TABLE vinculos
-  ADD COLUMN ativo_aluno_id BIGINT UNSIGNED
-    GENERATED ALWAYS AS (IF(encerrado_em IS NULL, aluno_id, NULL)) STORED,
-  ADD UNIQUE KEY ux_vinculo_ativo (ativo_aluno_id);
-
--- Um consentimento vigente por aluno (RN-07.2, RN-08.2; tipo único desde a decisão de uma checkbox)
-ALTER TABLE consentimentos
-  ADD COLUMN vigente_aluno_id BIGINT UNSIGNED
-    GENERATED ALWAYS AS (IF(revogado_em IS NULL, aluno_id, NULL)) STORED,
-  ADD UNIQUE KEY ux_consentimento_vigente (vigente_aluno_id);
+-- Unicidade de ativos/vigentes: tabelas auxiliares com chave primária ou UNIQUE
+-- (codigos_vinculo_ativos, vinculos_ativos, consentimentos_vigentes), definidas em
+-- schema.prisma e criadas pela migração 20261223000000_ativos_em_tabelas_auxiliares.
+-- Não há colunas geradas: o MySQL 8 não permite FK com CASCADE sobre coluna base de
+-- coluna gerada (ERROR 1215), e o Prisma não modela essas colunas.

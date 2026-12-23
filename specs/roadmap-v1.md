@@ -195,7 +195,7 @@ Uma fase está pronta quando **todos** os itens abaixo são verdadeiros:
 
 **Back**
 - `Personal`, `CodigoVinculo` (8 caracteres, alfabeto sem 0/O/1/I/L, `UNIQUE` global, nunca reutilizado).
-- `Vinculo` com `encerrar` e evento `VinculoEncerrado`. Um vínculo ativo por aluno (coluna gerada `ativo_aluno_id`).
+- `Vinculo` com `encerrar` e evento `VinculoEncerrado`. Um vínculo ativo por aluno (tabela auxiliar `vinculos_ativos`, ver `data-modeling.md` §3.3.1).
 - Gerar novo código revoga o anterior, sem desvincular alunos (RN-04.5).
 - Cadastro de aluno com código (UC-05), incluindo fluxo Google com etapa de código (E-05.7).
 - Troca de personal com código do novo personal, na mesma transação (UC-06).

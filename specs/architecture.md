@@ -160,7 +160,7 @@ Verificação automatizada: regra de lint (`eslint-plugin-boundaries`) que repro
 
 | Invariante | Onde é garantida | Fonte |
 |---|---|---|
-| Um aluno tem **no máximo um vínculo ativo** | Domínio (`Vinculo.iniciar`) **e** índice único gerado no banco (ver `data-modeling.md`) | RN-05.2 |
+| Um aluno tem **no máximo um vínculo ativo** | Domínio (`Vinculo.iniciar`) **e** chave primária da tabela `vinculos_ativos` no banco (ver `data-modeling.md` §3.3.1) | RN-05.2 |
 | Um treino só é publicado com ≥ 1 dia e ≥ 1 exercício | `Treino.publicar()` | RN-10.1, E-10.1 |
 | Treino com alerta de saúde não confirmado não é publicado | `Treino.publicar()` recebe `AlertaSaudeReconhecido` da política | RN-09.1 |
 | Aluno só marca exercícios do dia atual | `SessaoTreino.marcarSerie(data, ...)` com `Relogio` injetado | RN-12.4, E-12.4 |

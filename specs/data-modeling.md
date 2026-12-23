@@ -193,14 +193,26 @@ Histórico de todos os códigos já gerados. Necessário para distinguir **códi
 | `codigo` | CHAR(8) | não | **[REGRA]** RN-04.2: 8 caracteres alfanuméricos, não sequenciais. Alfabeto sem `0/O` e `1/I/L` (HANDOFF, tela 10). Gravado **sem o hífen** de exibição (`K7QM-29XD` → `K7QM29XD`). `UNIQUE` global, **nunca reutilizado**. |
 | `criado_em` | DATETIME(3) | não | |
 | `revogado_em` | DATETIME(3) | sim | **[REGRA]** RN-04.5: preenchido quando o personal gera um código novo. Código revogado não cria novos vínculos, mas os vínculos existentes permanecem. |
-| `ativo_personal_id` | BIGINT UNSIGNED | sim | **[TÉCNICO]** coluna gerada `IF(revogado_em IS NULL, personal_id, NULL)` com `UNIQUE`. Garante **um código ativo por personal** no banco (MySQL não tem índice único parcial). |
 
 **Regra de validação do código** (RN-05.1, E-05.1, E-05.2):
 - Não existe em `codigos_vinculo` → `VINCULO.CODIGO_INVALIDO`.
 - Existe com `revogado_em` preenchido → `VINCULO.CODIGO_REVOGADO`.
 - Existe e está ativo → válido. Não tem expiração (RN-04.4).
 
-**Índices:** `UNIQUE(codigo)`, `UNIQUE(ativo_personal_id)`, `INDEX(personal_id)`.
+**Índices:** `UNIQUE(codigo)`, `INDEX(personal_id)`, `UNIQUE(personal_id, id)` (alvo da FK de `codigos_vinculo_ativos`).
+
+**Código ativo:** o registro ativo fica em `codigos_vinculo_ativos` (§3.2.1), não em uma coluna deste modelo.
+
+### 3.2.1 `codigos_vinculo_ativos` (tabela auxiliar)
+
+Uma linha existe **só enquanto o código está ativo**. Gerar código novo (RN-04.5) apaga a linha do código anterior e cria a do novo, na mesma transação em que preenche `codigos_vinculo.revogado_em`.
+
+| Coluna | Tipo | Nulo | Notas |
+|---|---|---|---|
+| `personal_id` | BIGINT UNSIGNED | não | **PK.** FK composta `(personal_id, codigo_id)` → `codigos_vinculo(personal_id, id)`, `ON DELETE CASCADE`. **[REGRA]** Garante **um código ativo por personal** (RN-04.1, RN-04.5). |
+| `codigo_id` | BIGINT UNSIGNED | não | **UNIQUE.** Um código não fica ativo duas vezes. |
+
+**Índices:** `PRIMARY(personal_id)`, `UNIQUE(codigo_id)`, `UNIQUE(personal_id, codigo_id)`.
 
 ### 3.3 `vinculos`
 
@@ -216,13 +228,25 @@ Relação entre um personal e um aluno. **Coração do modelo de permissões.**
 | `iniciado_em` | DATETIME(3) | não | |
 | `encerrado_em` | DATETIME(3) | sim | **[REGRA]** RN-08.1: após encerrado, o personal **perde acesso imediato** aos dados do aluno. Vínculo encerrado nunca é reaberto; um novo vínculo é criado. |
 | `motivo_encerramento` | ENUM('DESVINCULADO_PELO_PERSONAL','TROCA_DE_PERSONAL','CONTA_EXCLUIDA') | sim | **[AUDITORIA]** preenchido quando `encerrado_em` existe. "Troca" é encerramento disparado pelo aluno (UC-06). |
-| `ativo_aluno_id` | BIGINT UNSIGNED | sim | **[REGRA]** RN-05.2 e RN-06: coluna gerada `IF(encerrado_em IS NULL, aluno_id, NULL)` com `UNIQUE`. **Garante no máximo um vínculo ativo por aluno.** |
 
 **Regras de negócio no domínio:**
 - Não criar vínculo se já existe vínculo ativo com o **mesmo** personal (E-06.3).
 - Ao trocar de personal, encerrar o vínculo atual e criar o novo **na mesma transação** (UC-06).
 
-**Índices:** `UNIQUE(uuid)`, `UNIQUE(ativo_aluno_id)`, `INDEX(personal_id, encerrado_em)` (lista de alunos ativos, RN-08.3), `INDEX(aluno_id, encerrado_em)`.
+**Índices:** `UNIQUE(uuid)`, `INDEX(personal_id, encerrado_em)` (lista de alunos ativos, RN-08.3), `INDEX(aluno_id, encerrado_em)`, `UNIQUE(aluno_id, id)` (alvo da FK de `vinculos_ativos`).
+
+**Vínculo ativo:** o registro ativo fica em `vinculos_ativos` (§3.3.1). **Garante no máximo um vínculo ativo por aluno** (RN-05.2 e RN-06).
+
+### 3.3.1 `vinculos_ativos` (tabela auxiliar)
+
+Uma linha existe **só enquanto o vínculo está ativo**. Encerrar o vínculo (RN-08.1, UC-06) apaga a linha na mesma transação em que preenche `vinculos.encerrado_em`.
+
+| Coluna | Tipo | Nulo | Notas |
+|---|---|---|---|
+| `aluno_id` | BIGINT UNSIGNED | não | **PK.** FK composta `(aluno_id, vinculo_id)` → `vinculos(aluno_id, id)`, `ON DELETE CASCADE`. **[REGRA]** Garante **no máximo um vínculo ativo por aluno** (RN-05.2). |
+| `vinculo_id` | BIGINT UNSIGNED | não | **UNIQUE.** Um vínculo não fica ativo duas vezes. |
+
+**Índices:** `PRIMARY(aluno_id)`, `UNIQUE(vinculo_id)`, `UNIQUE(aluno_id, vinculo_id)`.
 
 ### 3.4 `observacoes_privadas`
 
@@ -314,9 +338,18 @@ Mesma estrutura dos problemas de saúde, para **"Equipamentos disponíveis"** (U
 | `versao_texto` | VARCHAR(20) | não | **[REGRA]** versão do texto apresentado ao aluno (ex.: `2026-01`). Prova do que foi aceito. Texto final em validação (RN-07.2). |
 | `concedido_em` | DATETIME(3) | não | **[REGRA]** momento do aceite, na tela do questionário (RN-07.2). |
 | `revogado_em` | DATETIME(3) | sim | **[REGRA]** RN-08.2: o aluno pode revogar a qualquer momento, pelo "Meu perfil" ou pelo questionário. |
-| `vigente_aluno_id` | BIGINT UNSIGNED | sim | **[TÉCNICO]** coluna gerada `IF(revogado_em IS NULL, aluno_id, NULL)`. |
+**Consentimento vigente:** o registro vigente fica em `consentimentos_vigentes` (§4.5.1). Garante **um consentimento vigente por aluno**. Revogados ficam como histórico.
 
-**Índice único:** `UNIQUE(vigente_aluno_id)`. Garante **um consentimento vigente por aluno**. Revogados ficam como histórico.
+### 4.5.1 `consentimentos_vigentes` (tabela auxiliar)
+
+Uma linha existe **só enquanto o consentimento está vigente**. Revogar (RN-08.2) apaga a linha na mesma transação em que preenche `consentimentos.revogado_em`.
+
+| Coluna | Tipo | Nulo | Notas |
+|---|---|---|---|
+| `aluno_id` | BIGINT UNSIGNED | não | **PK.** FK composta `(aluno_id, consentimento_id)` → `consentimentos(aluno_id, id)`, `ON DELETE CASCADE`. **[REGRA]** Garante **um consentimento vigente por aluno** (RN-07.2, RN-08.2). |
+| `consentimento_id` | BIGINT UNSIGNED | não | **UNIQUE.** Um consentimento não fica vigente duas vezes. |
+
+**Índices:** `PRIMARY(aluno_id)`, `UNIQUE(consentimento_id)`, `UNIQUE(aluno_id, consentimento_id)`.
 
 **Regra de desbloqueio:** o questionário só é salvo se existir consentimento vigente, criado na mesma transação (E-07.4). Sem consentimento vigente, o personal não cria, edita nem publica treino para o aluno (E-10.5).
 
@@ -871,27 +904,9 @@ ALTER TABLE series_executadas
   ADD CONSTRAINT ck_numero_serie CHECK (numero_serie >= 1);
 ```
 
-**Índices únicos com colunas geradas** (MySQL não tem índice único parcial):
+**Unicidade de ativos/vigentes:** tabelas auxiliares com chave primária ou `UNIQUE` (`codigos_vinculo_ativos` §3.2.1, `vinculos_ativos` §3.3.1, `consentimentos_vigentes` §4.5.1). Não há colunas geradas: o MySQL 8 não permite FK com `CASCADE` sobre coluna base de coluna gerada (ERROR 1215), e o Prisma não modela essas colunas. Migração: `20261223000000_ativos_em_tabelas_auxiliares`.
 
 ```sql
--- um código ativo por personal
-ALTER TABLE codigos_vinculo
-  ADD COLUMN ativo_personal_id BIGINT UNSIGNED
-    GENERATED ALWAYS AS (IF(revogado_em IS NULL, personal_id, NULL)) STORED,
-  ADD UNIQUE KEY ux_codigo_ativo (ativo_personal_id);
-
--- um vínculo ativo por aluno
-ALTER TABLE vinculos
-  ADD COLUMN ativo_aluno_id BIGINT UNSIGNED
-    GENERATED ALWAYS AS (IF(encerrado_em IS NULL, aluno_id, NULL)) STORED,
-  ADD UNIQUE KEY ux_vinculo_ativo (ativo_aluno_id);
-
--- um consentimento vigente por aluno
-ALTER TABLE consentimentos
-  ADD COLUMN vigente_aluno_id BIGINT UNSIGNED
-    GENERATED ALWAYS AS (IF(revogado_em IS NULL, aluno_id, NULL)) STORED,
-  ADD UNIQUE KEY ux_consentimento_vigente (vigente_aluno_id);
-
 -- uma sessão por aluno por dia já está em UNIQUE(aluno_id, data) de sessoes_treino
 ```
 

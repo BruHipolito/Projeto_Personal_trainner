@@ -11,9 +11,9 @@
 //
 // O que o Prisma NÃO expressa e fica em prisma/sql/constraints.sql:
 //  - CHECKs (faixas de peso, altura, intensidade etc.).
-//  - Colunas geradas com índice único parcial (um código ativo por personal,
-//    um vínculo ativo por aluno, um consentimento vigente por tipo).
-//  - Essas colunas são aplicadas numa migração SQL logo após o `migrate`.
+// Unicidades de "ativo" (um código por personal, um vínculo por aluno, um
+// consentimento vigente por aluno) são tabelas auxiliares com chave primária ou
+// UNIQUE (modelos *Ativo* abaixo), que o Prisma expressa. Sem colunas geradas.
 // =============================================================================
 
 generator client {
@@ -309,15 +309,19 @@ model CodigoVinculo {
   /// RN-04.5: revogado ao gerar um código novo. Vínculos existentes não são afetados.
   revogadoEm DateTime? @map("revogado_em") @db.DateTime(3)
 
-  personal Personal  @relation(fields: [personalId], references: [usuarioId], onDelete: Cascade)
+  personal Personal         @relation(fields: [personalId], references: [usuarioId], onDelete: Cascade)
   vinculos Vinculo[]
+  /// Presente só enquanto o código está ativo (um por personal).
+  ativo    CodigoVinculoAtivo?
 
+  /// Alvo da FK composta de codigos_vinculo_ativos: garante que o código pertence ao personal.
+  @@unique([personalId, id])
   @@index([personalId])
   @@map("codigos_vinculo")
 }
 
 /// Vínculo entre personal e aluno. Coração do modelo de permissões.
-/// Um vínculo ativo por aluno é garantido por `ativo_aluno_id` (constraints.sql).
+/// Um vínculo ativo por aluno é garantido por `VinculoAtivo` (tabela auxiliar).
 model Vinculo {
   id                 BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
   uuid               Bytes               @unique @db.Binary(16)
@@ -332,7 +336,11 @@ model Vinculo {
   personal Personal      @relation(fields: [personalId], references: [usuarioId], onDelete: Cascade)
   aluno    Usuario       @relation("VinculoAluno", fields: [alunoId], references: [id], onDelete: Cascade)
   codigo   CodigoVinculo @relation(fields: [codigoId], references: [id])
+  /// Presente só enquanto o vínculo está ativo (um por aluno).
+  ativo    VinculoAtivo?
 
+  /// Alvo da FK composta de vinculos_ativos: garante que o vínculo pertence ao aluno.
+  @@unique([alunoId, id])
   @@index([personalId, encerradoEm])
   @@index([alunoId, encerradoEm])
   @@map("vinculos")
@@ -455,9 +463,54 @@ model Consentimento {
   revogadoEm  DateTime?         @map("revogado_em") @db.DateTime(3)
 
   aluno Usuario @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  /// Presente só enquanto o consentimento está vigente (um por aluno).
+  vigente ConsentimentoVigente?
 
+  /// Alvo da FK composta de consentimentos_vigentes: garante que o consentimento pertence ao aluno.
+  @@unique([alunoId, id])
   @@index([alunoId])
   @@map("consentimentos")
+}
+
+// -----------------------------------------------------------------------------
+// Tabelas auxiliares de registros ativos/vigentes (substituem as colunas geradas).
+// Cada linha existe só enquanto o registro está ativo. Desativar = apagar a linha,
+// na mesma transação que preenche revogadoEm/encerradoEm.
+// A chave primária pelo dono (personal ou aluno) garante no máximo um ativo por dono.
+// A FK composta garante que o registro ativo pertence ao mesmo dono.
+// -----------------------------------------------------------------------------
+
+/// Um código ativo por personal (RN-04.1, RN-04.5).
+model CodigoVinculoAtivo {
+  personalId BigInt @id @map("personal_id") @db.UnsignedBigInt
+  codigoId   BigInt @unique @map("codigo_id") @db.UnsignedBigInt
+
+  codigo CodigoVinculo @relation(fields: [personalId, codigoId], references: [personalId, id], onDelete: Cascade)
+
+  @@unique([personalId, codigoId])
+  @@map("codigos_vinculo_ativos")
+}
+
+/// Um vínculo ativo por aluno (RN-05.2).
+model VinculoAtivo {
+  alunoId   BigInt @id @map("aluno_id") @db.UnsignedBigInt
+  vinculoId BigInt @unique @map("vinculo_id") @db.UnsignedBigInt
+
+  vinculo Vinculo @relation(fields: [alunoId, vinculoId], references: [alunoId, id], onDelete: Cascade)
+
+  @@unique([alunoId, vinculoId])
+  @@map("vinculos_ativos")
+}
+
+/// Um consentimento vigente por aluno (RN-07.2, RN-08.2).
+model ConsentimentoVigente {
+  alunoId        BigInt @id @map("aluno_id") @db.UnsignedBigInt
+  consentimentoId BigInt @unique @map("consentimento_id") @db.UnsignedBigInt
+
+  consentimento Consentimento @relation(fields: [alunoId, consentimentoId], references: [alunoId, id], onDelete: Cascade)
+
+  @@unique([alunoId, consentimentoId])
+  @@map("consentimentos_vigentes")
 }
 
 /// Aceite dos termos de uso e da política de privacidade no cadastro (RN-02.7).
